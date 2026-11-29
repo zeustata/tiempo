@@ -1,4 +1,4 @@
-import { fetchLiveRadarEcho, fetchLiveSatelliteCloudCover } from './radarService.js?v=3.0.38.53';
+import { fetchLiveRadarEcho, fetchLiveSatelliteCloudCover } from './radarService.js?v=3.0.38.60';
 
 /**
  * Catálogo Oficial de Modelos Meteorológicos de Alta Resolución
@@ -782,9 +782,12 @@ function applyCantabricoConsensus(weather, consensus, radarEcho = null, satCloud
 }
 
 /**
- * Escudo Unidireccional Anti-Falso Sol con Satélite Meteosat (EUMETSAT msg_fes:clm) + Eco Débil de Radar:
- * Actúa exclusivamente para evitar falsos "Despejado / Mayormente soleado" cuando la observación real
- * constata cielo nuboso o cubierto sobre el concejo. Jamás borra nieblas ni nubes si el satélite marca 0%.
+ * Escudo Bidireccional con Satélite Meteosat (EUMETSAT msg_fes:clm) + Eco Débil de Radar:
+ * - Ramas A/B (Anti-Falso Sol): evita falsos "Despejado / Mayormente soleado" cuando el satélite o radar
+ *   constatan cielo nuboso o cubierto sobre el concejo.
+ * - Rama C (Anti-Falso Nublado, v3.0.38.60): cuando los modelos marcan Nublado (código 3) sin lluvia ni
+ *   niebla pero EUMETSAT certifica cielo limpio sobre el punto (centerCloudPct === 0 y cloudPct <= 25 %),
+ *   corrige a Poco nuboso (1) o Intervalos (2), bloqueando de noche si hay humedad >= 90 % (riesgo de niebla baja).
  */
 export function applySatelliteCloudShield(weather, satCloud, radarEcho = null, altitude = 0) {
   if (!weather || !weather.current) return;
@@ -896,6 +899,26 @@ export function applySatelliteCloudShield(weather, satCloud, radarEcho = null, a
       cur.weather_code = (hasWeakEcho || targetCloud >= 80) ? 3 : 2;
       cur.is_satellite_calibrated = true;
       cur.satellite_cloud_pct = satPct ?? targetCloud;
+      syncHourlyCurrent(false);
+    }
+    return;
+  }
+
+  // Rama C (v3.0.38.60): Anti-Falso Nublado cuando el satélite EUMETSAT certifica cielo limpio
+  // Solo actúa sobre código 3 (Nublado sin lluvia ni niebla), sin eco radar y con candado nocturno de niebla baja
+  if (satPct !== null && centerPct !== null && !hasWeakEcho && cur.weather_code === 3 && centerPct === 0 && satPct <= 25) {
+    const curHumidity = cur.relative_humidity_2m != null ? parseFloat(cur.relative_humidity_2m) : 0;
+    const isNocturnalFogRisk = cur.is_day === 0 && curHumidity >= 90;
+    if (!isNocturnalFogRisk) {
+      if (satPct <= 10) {
+        cur.weather_code = 1;
+        cur.cloud_cover = Math.min(cur.cloud_cover ?? 100, Math.max(satPct, 15));
+      } else {
+        cur.weather_code = 2;
+        cur.cloud_cover = Math.min(cur.cloud_cover ?? 100, Math.max(satPct, 35));
+      }
+      cur.is_satellite_cleared = true;
+      cur.satellite_cloud_pct = satPct;
       syncHourlyCurrent(false);
     }
   }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303859-satelite-veto-suavizado-noche';
+const CACHE_NAME = 'meteoasturlode-v303860-satelite-bidireccional';
 const STATIC_ASSETS = [
   './',
   './index.html',

@@ -204,7 +204,9 @@ export async function fetchLiveSatelliteCloudCover(lat, lon) {
   try {
     const deg = 0.08;
     const bbox = `${(lon - deg).toFixed(4)},${(lat - deg).toFixed(4)},${(lon + deg).toFixed(4)},${(lat + deg).toFixed(4)}`;
-    const url = `https://view.eumetsat.int/geoserver/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=msg_fes:clm&STYLES=&BBOX=${bbox}&TIME=current&WIDTH=15&HEIGHT=15&FORMAT=image/png&SRS=EPSG:4326`;
+    // Nota (v3.0.38.60): omitir TIME=current porque EUMETSAT GeoServer devuelve un PNG blanco (255,255,255)
+    // que falsamente se interpretaba como 100% nubes; sin TIME devuelve el último fotograma real disponible.
+    const url = `https://view.eumetsat.int/geoserver/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=msg_fes:clm&STYLES=&BBOX=${bbox}&WIDTH=15&HEIGHT=15&FORMAT=image/png&SRS=EPSG:4326`;
 
     const img = new Image();
     img.crossOrigin = 'anonymous';

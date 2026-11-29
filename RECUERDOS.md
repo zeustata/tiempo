@@ -2,6 +2,15 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🛰️ Escudo Satelital Bidireccional y Fix Crítico `TIME=current` EUMETSAT (`v3.0.38.60`) — 2026-11-29
+- **Estado / Rollback anterior seguro:** Commit `7eb3072` (`v3.0.38.59`).
+- **Motivo del cambio (Webcam Playa de Salinas en vivo, 11:48):** Cielo azul y solazo en Salinas, pero todos los modelos numéricos de Open-Meteo (`best_match`, `icon_eu`, `ecmwf_ifs025`, `knmi_seamless`) se inventaban un manto cerrado de nubes bajas (`code 3`, `cloud_cover 77–98%`, `DNI 40 W/m²`), mientras `METAR LEAS` (`SCT055 SCT064`) y el satélite real EUMETSAT (`msg_fes:clm`) confirmaban cielo despejado (`cloudPct = 1%`, `centerCloudPct = 0%`).
+- **Bug crítico cazado (`js/services/radarService.js`):** La URL WMS de EUMETSAT incluía `&TIME=current`, lo que provocaba que GeoServer devolviese un PNG totalmente blanco `(255,255,255,255)` que el lector interpretaba falsamente como `100%` de nubes. Al omitir `TIME=current`, EUMETSAT devuelve el último fotograma real disponible.
+- **Implementación (`js/services/weatherApi.js` y `js/services/radarService.js`):**
+  1. Eliminado `&TIME=current` de la petición WMS `msg_fes:clm` en `fetchLiveSatelliteCloudCover`.
+  2. Añadida **Rama C (Anti-Falso Nublado)** en `applySatelliteCloudShield`: si el modelo marca `Nublado (code 3)` sin lluvia ni niebla ni eco radar y EUMETSAT certifica cielo limpio (`centerCloudPct === 0%` y `cloudPct <= 25%`), corrige a `Poco nuboso (1)` (`cloudPct <= 10%`) o `Intervalos (2)` (`11–25%`), con candado nocturno si la humedad relativa es `>= 90%` (protección contra nieblas bajas en infrarrojo).
+- **Anti-caché silencioso:** `v3.0.38.60`, caché `meteoasturlode-v303860-satelite-bidireccional` (`sw.js`, `index.html`, `app.js`, `weatherApi.js`, `mapRadar.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38'` intacto, Ley 13).
+
 ## 🌙 Simetría Nocturna del Veto Suavizado EUMETSAT (`v3.0.38.59`) — 2026-11-28
 - **Estado / Rollback anterior seguro:** Commit `a444b61` (`v3.0.38.58`).
 - **Motivo del cambio (Banco de Ventana Lendo en vivo, 01:21, Piedras Blancas):** Con nubes sueltas y luna visible, AROME (`0 %`) y ECMWF (`17 %`) marcaban `código 0`, pero al ser de noche `direct_normal_irradiance = 0`, por lo que `isModelSunBacked` daba `false` y el satélite forzaba `código 3 (Nublado de noche)`.
