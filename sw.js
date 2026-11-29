@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303860-satelite-bidireccional';
+const CACHE_NAME = 'meteoasturlode-v303861-limpieza-motor';
 const STATIC_ASSETS = [
   './',
   './index.html',

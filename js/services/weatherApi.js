@@ -257,13 +257,29 @@ export async function fetchWeatherData(lat, lon, isCoast = false, modelParam = '
  *    - Si se trata de lluvia frontal mayor (>= 0.5 mm), basta certeza del ensamble (PoP >= 60%) y nubes >= 60%.
  *    - En días secos de panza de burro (humedad < 85% o PoP < 40%), se mantiene el blindaje anti-fantasmas.
  */
+/**
+ * Obtiene el índice exacto de la hora en curso dentro de weather.hourly.time
+ * comparando por prefijo YYYY-MM-DDTHH contra weather.current.time (inmune a DST y husos horarios).
+ */
+function getCurrentHourlyIndex(weather) {
+  const times = weather && weather.hourly && Array.isArray(weather.hourly.time) ? weather.hourly.time : null;
+  const curTime = weather && weather.current && typeof weather.current.time === 'string' ? weather.current.time : null;
+  if (times && curTime && curTime.length >= 13) {
+    const prefix = curTime.slice(0, 13);
+    const idx = times.findIndex(t => typeof t === 'string' && t.startsWith(prefix));
+    if (idx !== -1) return idx;
+  }
+  return new Date().getHours();
+}
+
 function applyCantabricoConsensus(weather, consensus, radarEcho = null, satCloud = null) {
   if (!weather || !consensus) return;
 
   // 1. Verificación del tiempo actual en vivo
   if (weather.current && consensus.current) {
     const rawCloud = weather.current.cloud_cover != null ? weather.current.cloud_cover : 100;
-    const ecmwfCloud = Math.max(consensus.current.cloud_cover != null ? consensus.current.cloud_cover : 0, (consensus.hourly && consensus.hourly.cloud_cover && consensus.hourly.cloud_cover[new Date().getHours()] != null) ? consensus.hourly.cloud_cover[new Date().getHours()] : 0);
+    const ecmwfNowIdx = getCurrentHourlyIndex(consensus);
+    const ecmwfCloud = Math.max(consensus.current.cloud_cover != null ? consensus.current.cloud_cover : 0, (consensus.hourly && consensus.hourly.cloud_cover && consensus.hourly.cloud_cover[ecmwfNowIdx] != null) ? consensus.hourly.cloud_cover[ecmwfNowIdx] : 0);
     const rawDirectIrr = weather.current.direct_normal_irradiance != null ? parseFloat(weather.current.direct_normal_irradiance) : 0;
     const rawUv = weather.current.uv_index != null ? parseFloat(weather.current.uv_index) : 0;
     const rawSw = weather.current.shortwave_radiation != null ? parseFloat(weather.current.shortwave_radiation) : 0;
@@ -288,7 +304,7 @@ function applyCantabricoConsensus(weather, consensus, radarEcho = null, satCloud
       }
     }
 
-    const nowHour = new Date().getHours();
+    const nowHour = getCurrentHourlyIndex(weather);
     const curEPop = (consensus.hourly && consensus.hourly.precipitation_probability && consensus.hourly.precipitation_probability[nowHour] != null) ? consensus.hourly.precipitation_probability[nowHour] : 0;
     const curEPrecip = (consensus.hourly && consensus.hourly.precipitation && consensus.hourly.precipitation[nowHour] != null) ? consensus.hourly.precipitation[nowHour] : 0;
     const curECode = (consensus.hourly && consensus.hourly.weather_code && consensus.hourly.weather_code[nowHour] != null) ? consensus.hourly.weather_code[nowHour] : null;
@@ -655,10 +671,7 @@ function applyCantabricoConsensus(weather, consensus, radarEcho = null, satCloud
         }
       }
 
-      // B) Enriquecimiento Probabilístico y de Saturación Horaria (Ensamble Mundial de 51 miembros de ECMWF):
-      if (false && weather.hourly.precipitation_probability && ePop > pop) {
-        weather.hourly.precipitation_probability[i] = ePop;
-      }
+      // B) Enriquecimiento de Saturación Horaria (ECMWF):
       if (weather.hourly.relative_humidity_2m && consensus.hourly.relative_humidity_2m) {
         const eHumH = consensus.hourly.relative_humidity_2m[i] || 0;
         if (eHumH > (weather.hourly.relative_humidity_2m[i] || 0)) {
@@ -671,21 +684,6 @@ function applyCantabricoConsensus(weather, consensus, radarEcho = null, satCloud
       const rawSwH = weather.hourly.shortwave_radiation ? weather.hourly.shortwave_radiation[i] : 0;
       const hasHourlySun = rawDirectIrrH >= 100 || eDirectIrrH >= 100 || rawSwH >= 170 || eSwH >= 170;
       const hasTrueSunlightH = ((rawDirectIrrH >= 100 || eDirectIrrH >= 150) && ecmwfC <= 50) || (hasHourlySun && precip < 0.5 && ePrecipH < 0.5);
-
-      // 1. Rescate de Orbayu Fino Real (0.1 - 0.4 mm):
-      const isDrizzleRescue = (precip < 0.1 || (precip < 0.5 && eCodeH >= 50 && eCodeH <= 57)) &&
-        ((eCodeH >= 51 && eCodeH <= 57) || (ePrecipH >= 0.1 && ePrecipH < 0.5)) &&
-        ePrecipH >= 0.1 &&
-        (ePop >= 30 || humH >= 70) &&
-        (rawC >= 65 || ecmwfC >= 65) &&
-        !hasTrueSunlightH;
-
-      // 2. Lluvia Frontal Significativa (>= 0.3 mm):
-      const isFrontalRainRescue = precip < 0.2 &&
-        (pop >= 45 || ePop >= 45 || ePrecipH >= 0.3) &&
-        ePrecipH >= 0.3 &&
-        (rawC >= 60 || ecmwfC >= 60) &&
-        !hasTrueSunlightH;
 
       if (weather.hourly.temperature_2m && consensus.hourly.temperature_2m && consensus.hourly.temperature_2m[i] != null && weather.hourly.temperature_2m[i] != null && (weather.hourly.is_day ? weather.hourly.is_day[i] === 0 : true) && (weather.hourly.wind_speed_10m ? (weather.hourly.wind_speed_10m[i] || 0) < 12 : true) && ecmwfC >= 80 && (consensus.hourly.temperature_2m[i] - weather.hourly.temperature_2m[i]) >= 1.5) {
         weather.hourly.temperature_2m[i] = Math.round(((weather.hourly.temperature_2m[i] + consensus.hourly.temperature_2m[i]) / 2) * 10) / 10;
@@ -723,27 +721,10 @@ function applyCantabricoConsensus(weather, consensus, radarEcho = null, satCloud
         if (weather.hourly.weather_code && eCodeH) weather.hourly.weather_code[i] = eCodeH >= 50 ? eCodeH : 51;
         if (weather.hourly.precipitation_probability) weather.hourly.precipitation_probability[i] = Math.max(pop, ePop, 50);
         if (weather.hourly.cloud_cover) weather.hourly.cloud_cover[i] = Math.max(rawC, ecmwfC, 80);
-      } else if (false && (isDrizzleRescue || isFrontalRainRescue)) {
-        if (weather.hourly.precipitation) weather.hourly.precipitation[i] = Math.max(precip, ePrecipH);
-        if (weather.hourly.rain) weather.hourly.rain[i] = Math.max(precip, ePrecipH);
-        if (weather.hourly.weather_code && eCodeH) {
-          weather.hourly.weather_code[i] = eCodeH;
-        }
-        if (weather.hourly.precipitation_probability) {
-          weather.hourly.precipitation_probability[i] = Math.max(pop, ePop, 60);
-        }
-        if (weather.hourly.cloud_cover) {
-          weather.hourly.cloud_cover[i] = Math.max(rawC, ecmwfC, 75);
-        }
       }
 
-      // 3. Filtro Anti-Llovizna Fantasma Horaria de AROME / Radiación Solar:
+      // 3. Filtro Anti-Llovizna Fantasma Horaria por Radiación Solar:
       const isSolarHourlyGhost = hasTrueSunlightH && (precip < 0.5 && ePrecipH < 0.5);
-      const isPhantomHourlyDrizzle = (precip > 0 && precip < 1.5 &&
-        (rawHourlyCode <= 3 || (rawHourlyCode >= 50 && rawHourlyCode <= 57)) &&
-        ePrecipH < 0.1 &&
-        eCodeH !== null && eCodeH <= 3 &&
-        (humH < 86 || hasTrueSunlightH) && ePop < 45) || isSolarHourlyGhost;
 
       if (isSolarHourlyGhost) {
         if (weather.hourly.precipitation) weather.hourly.precipitation[i] = 0;
@@ -763,7 +744,7 @@ function applyCantabricoConsensus(weather, consensus, radarEcho = null, satCloud
     }
 
     // Sincronización bidireccional de la hora en curso (hourly[nowH]) con el estado real de 'Ahora' (current):
-    const nowH = new Date().getHours();
+    const nowH = getCurrentHourlyIndex(weather);
     if (weather.current && (weather.current.precipitation == null || weather.current.precipitation < 0.1) && weather.current.weather_code <= 3) {
       if (weather.hourly.precipitation && weather.hourly.precipitation[nowH] != null) weather.hourly.precipitation[nowH] = 0;
       if (weather.hourly.rain && weather.hourly.rain[nowH] != null) weather.hourly.rain[nowH] = 0;
@@ -793,7 +774,7 @@ export function applySatelliteCloudShield(weather, satCloud, radarEcho = null, a
   if (!weather || !weather.current) return;
 
   const cur = weather.current;
-  const nowH = new Date().getHours();
+  const nowH = getCurrentHourlyIndex(weather);
 
   // Resincronizar hora actual en hourly si ya venía calibrada por satélite desde la rama radar light_rain
   const syncHourlyCurrent = (syncPrecip = false) => {
@@ -1019,7 +1000,7 @@ function applyStandalonePhysicalSovereignty(weather, radarEcho = null) {
   // Radar Táctico en Modo Standalone con techo anti-Bastinazu fantasma
   if (radarEcho && radarEcho.hasEcho && radarEcho.echo && radarEcho.echo.isRain && weather.current) {
     const echo = radarEcho.echo;
-    const nowHour = new Date().getHours();
+    const nowHour = getCurrentHourlyIndex(weather);
     const curCape = (weather.hourly && weather.hourly.cape && weather.hourly.cape[nowHour] != null) ? weather.hourly.cape[nowHour] : 0;
     const hPrecipNow = (weather.hourly && weather.hourly.precipitation && weather.hourly.precipitation[nowHour] != null) ? weather.hourly.precipitation[nowHour] : 0;
     const maxModelPrecip = Math.max(weather.current.precipitation || 0, hPrecipNow || 0);
@@ -1053,7 +1034,7 @@ function applyStandalonePhysicalSovereignty(weather, radarEcho = null) {
   // Si el bloque instantáneo de 15 min ('current') ya marca seco (0.0 mm) y el Radar está seco, se respeta la escampada real.
   const hasRadarRainStandalone = Boolean(radarEcho && radarEcho.hasEcho && radarEcho.echo && radarEcho.echo.isRain);
   if (hasRadarRainStandalone && weather.current && weather.hourly && weather.hourly.time) {
-    const nowHour = new Date().getHours();
+    const nowHour = getCurrentHourlyIndex(weather);
     const hPrecip = weather.hourly.precipitation ? (weather.hourly.precipitation[nowHour] || 0) : 0;
     const hCode = weather.hourly.weather_code ? weather.hourly.weather_code[nowHour] : null;
     const curCloud = weather.current.cloud_cover != null ? weather.current.cloud_cover : 100;
@@ -1161,19 +1142,23 @@ function harmonizeWeatherPrecipitation(weather) {
     }
   }
 
-  // Sincronizar daily.precipitation_probability_max si existe
+  // Sincronizar daily.precipitation_probability_max si existe (coherente con 0.0 mm tras limpieza de lloviznas fantasma)
   if (weather.daily && Array.isArray(weather.daily.time) && Array.isArray(weather.daily.precipitation_probability_max)) {
     const daily = weather.daily;
     for (let d = 0; d < daily.time.length; d++) {
       const dayDateStr = daily.time[d];
       let dayMaxPop = 0;
+      let dayPrecipCheck = 0;
       for (let i = 0; i < hourly.time.length; i++) {
         if (hourly.time[i].startsWith(dayDateStr)) {
           const p = hourly.precipitation_probability[i] || 0;
           if (p > dayMaxPop) dayMaxPop = p;
+          dayPrecipCheck += (hourly.precipitation[i] || 0);
         }
       }
-      daily.precipitation_probability_max[d] = Math.max(daily.precipitation_probability_max[d] || 0, dayMaxPop);
+      daily.precipitation_probability_max[d] = dayPrecipCheck >= 0.1
+        ? Math.max(daily.precipitation_probability_max[d] || 0, dayMaxPop)
+        : Math.min(dayMaxPop, 25);
     }
   }
 

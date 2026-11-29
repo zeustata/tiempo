@@ -2,6 +2,14 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🧹 Limpieza y Robustez del Motor Meteorológico (`v3.0.38.61`) — 2026-11-29
+- **Estado / Rollback anterior seguro:** Commit `8be9bda` (`v3.0.38.60`).
+- **Motivo del cambio (Auditoría técnica del algoritmo en `js/services/weatherApi.js`):** Eliminar 3 focos de fragilidad y deuda técnica sin tocar ningún umbral de calibración meteorológica:
+  1. **Índice horario robusto (`getCurrentHourlyIndex`):** Reemplazadas las 6 referencias directas a `new Date().getHours()` por búsqueda exacta del prefijo `YYYY-MM-DDTHH` de `weather.current.time` dentro de `hourly.time` (inmune a cambios de hora DST y consultas desde otros husos horarios).
+  2. **Coherencia diaria de `%` con `0,0 mm` (`harmonizeWeatherPrecipitation`):** Si la suma horaria del día es `0,0 mm` tras limpiar lloviznas fantasma, `daily.precipitation_probability_max[d]` ya no arrastra picos altos antiguos (`Math.min(dayMaxPop, 25)`).
+  3. **Limpieza de código muerto:** Eliminados bloques `if (false && ...)` y variables sin uso (`isDrizzleRescue`, `isFrontalRainRescue`, `isPhantomHourlyDrizzle`) en `applyCantabricoConsensus`.
+- **Anti-caché silencioso:** `v3.0.38.61`, caché `meteoasturlode-v303861-limpieza-motor` (`sw.js`, `index.html`, `app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38'` intacto, Ley 13).
+
 ## 🛰️ Escudo Satelital Bidireccional y Fix Crítico `TIME=current` EUMETSAT (`v3.0.38.60`) — 2026-11-29
 - **Estado / Rollback anterior seguro:** Commit `7eb3072` (`v3.0.38.59`).
 - **Motivo del cambio (Webcam Playa de Salinas en vivo, 11:48):** Cielo azul y solazo en Salinas, pero todos los modelos numéricos de Open-Meteo (`best_match`, `icon_eu`, `ecmwf_ifs025`, `knmi_seamless`) se inventaban un manto cerrado de nubes bajas (`code 3`, `cloud_cover 77–98%`, `DNI 40 W/m²`), mientras `METAR LEAS` (`SCT055 SCT064`) y el satélite real EUMETSAT (`msg_fes:clm`) confirmaban cielo despejado (`cloudPct = 1%`, `centerCloudPct = 0%`).
