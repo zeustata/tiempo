@@ -2,6 +2,23 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🌙 Consenso Web-Widget en Rama C Nocturna (`v3.0.38.62`) — 2026-12-01
+- **Estado / Rollback anterior seguro:** Commit `4f17daa` (`v3.0.38.61`).
+- **Motivo del cambio (Capturas en vivo de Lendo, 00:32, Piedras Blancas):** Con neblina fina nocturna y estrellas visibles, EUMETSAT certificaba `8 %` nubes (`0 %` centro), AROME marcaba `85 %` humedad y ECMWF `95 %` (celda gruesa mezclando costa e interior). El Widget (`v15`) usaba la humedad de AROME (`84 %`) y aplicaba la Rama C (`Despejado de noche`), mientras la App Web usaba `Math.max(AROME, ECMWF) = 95 %`, disparando el candado nocturno (`>= 90 %`) y bloqueando la Rama C en `Nublado de noche`.
+- **Implementación quirúrgica (`js/services/weatherApi.js`):**
+  - Guardada `weather.current._arome_humidity` antes del `Math.max` con ECMWF (sin alterar la humedad mostrada en UI ni el rescate de orbayu meón).
+  - En **Rama C** (`applySatelliteCloudShield`), el candado nocturno evalúa `_arome_humidity` (fallback a `relative_humidity_2m`), alineando al 100 % la App Web con el Widget Android `v15` sin necesidad de tocar Android ni subir nuevo `.aab`.
+- **Anti-caché silencioso:** `v3.0.38.62`, caché `meteoasturlode-v303862-consenso-humedad-rama-c` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38'` intacto, Ley 13).
+
+## 📱 Widget Android `v15` (`3.0.38.61`) — 2026-11-30
+- **Alineación completa de `MeteoWeatherEngine.java` con el motor web `v3.0.38.61`:**
+  1. Eliminado `&TIME=current` en EUMETSAT `msg_fes:clm` (fix del falso `100 %` nubes).
+  2. Escudo Satelital EUMETSAT bidireccional y suavizado día/noche (`v3.0.38.58`–`v3.0.38.60`), incluyendo Rama C anti-falso nublado con candado nocturno anti-niebla (`humedad >= 90 %`).
+  3. Radar *Universal Blue*: azul marino oscuro (`b >= 80 && r <= 125 && b > g`) bajado de `nivel 2` a `nivel 1` (*Orbayu / Lluvia débil*).
+  4. Techo de prudencia anti-*Bastinazu* fantasma / banda brillante invernal cuando ambos modelos están secos (`< 0,3 mm`).
+  5. Veto seco 2-contra-1 (`radarEchoLevel == 0`, AROME `0,0 mm`, ECMWF `<= 0,3 mm`, respetando *orbayu meón* real con `hum >= 94 %` y `DNI < 80 W/m²`).
+- **Bundle generado:** `C:\Users\NUC\Downloads\IA\Tiempo\app-release-bundle-v15.aab` (firmado con `meteoastur-release-key.jks`, `versionCode 15`, `versionName 3.0.38.61`), conservando `app-release-bundle-v14.aab` hasta confirmar publicación en Play Console.
+
 ## 🧹 Limpieza y Robustez del Motor Meteorológico (`v3.0.38.61`) — 2026-11-29
 - **Estado / Rollback anterior seguro:** Commit `8be9bda` (`v3.0.38.60`).
 - **Motivo del cambio (Auditoría técnica del algoritmo en `js/services/weatherApi.js`):** Eliminar 3 focos de fragilidad y deuda técnica sin tocar ningún umbral de calibración meteorológica:

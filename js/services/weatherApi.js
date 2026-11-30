@@ -292,8 +292,11 @@ function applyCantabricoConsensus(weather, consensus, radarEcho = null, satCloud
     const rawCode = weather.current.weather_code != null ? parseInt(weather.current.weather_code, 10) : 0;
     
     // Adopción de humedad máxima en superficie (si el Centro Europeo constata saturación cantábrica >= 94%, se respeta):
+    // Conservamos la humedad fina de AROME (_arome_humidity) para el candado nocturno de Rama C (alineado con Widget v15).
+    const rawHum = weather.current.relative_humidity_2m != null ? parseFloat(weather.current.relative_humidity_2m) : 0;
+    weather.current._arome_humidity = rawHum;
     const hum = Math.max(
-      weather.current.relative_humidity_2m != null ? parseFloat(weather.current.relative_humidity_2m) : 0,
+      rawHum,
       consensus.current.relative_humidity_2m != null ? parseFloat(consensus.current.relative_humidity_2m) : 0
     );
     weather.current.relative_humidity_2m = hum;
@@ -885,10 +888,13 @@ export function applySatelliteCloudShield(weather, satCloud, radarEcho = null, a
     return;
   }
 
-  // Rama C (v3.0.38.60): Anti-Falso Nublado cuando el satélite EUMETSAT certifica cielo limpio
+  // Rama C (v3.0.38.60 / v3.0.38.62): Anti-Falso Nublado cuando el satélite EUMETSAT certifica cielo limpio
   // Solo actúa sobre código 3 (Nublado sin lluvia ni niebla), sin eco radar y con candado nocturno de niebla baja
+  // usando la humedad de alta resolución de AROME (_arome_humidity) para mantener consenso 100 % con el Widget Android.
   if (satPct !== null && centerPct !== null && !hasWeakEcho && cur.weather_code === 3 && centerPct === 0 && satPct <= 25) {
-    const curHumidity = cur.relative_humidity_2m != null ? parseFloat(cur.relative_humidity_2m) : 0;
+    const curHumidity = cur._arome_humidity != null
+      ? parseFloat(cur._arome_humidity)
+      : (cur.relative_humidity_2m != null ? parseFloat(cur.relative_humidity_2m) : 0);
     const isNocturnalFogRisk = cur.is_day === 0 && curHumidity >= 90;
     if (!isNocturnalFogRisk) {
       if (satPct <= 10) {
