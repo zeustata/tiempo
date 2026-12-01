@@ -2,6 +2,14 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 📋 Sincronización Automática del Badge de Versión, Changelog Consolidado y Limpieza `v14` (`v3.0.38.63`) — 2026-12-01
+- **Motivo del cambio (Captura Telegram de Lendo + confirmación de `v15` en Play Store):** La ficha pública de Google Play Store (`com.zeustata.meteoasturlode`) ya confirma publicada la `v15` (`3.0.38.61`), pero el badge `#app-version-badge` en `index.html` había quedado escrito a mano en `v3.0.38.28` y el modal `#changelog-modal` encabezaba `v3.0.38`.
+- **Implementación (`js/app.js`, `index.html`, `sw.js`, `CHANGELOG.md`):**
+  1. Sincronización automática de `#app-version-badge` desde `CURRENT_APP_VERSION` en `js/app.js` (y texto base actualizado en `index.html`), eliminando cualquier desfase futuro.
+  2. Añadido bloque `v3.0.38.63 ✨` al inicio de `#changelog-modal` y `CHANGELOG.md` resumiendo las grandes novedades (Escudo Satelital EUMETSAT, Radar 60 min, Cordillera & Nieve multi-estación, 52 planes + Mercados/Folixas, barra de días 72 h y alineación Widget Android `v15`).
+  3. Subido `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` (con visto bueno de Lendo) y anti-caché `meteoasturlode-v303863-sync-changelog-v15`.
+  4. Eliminado el antiguo `app-release-bundle-v14.aab` tras verificar `v15` publicada en Google Play, conservando únicamente `app-release-bundle-v15.aab` como estable en local.
+
 ## 🌙 Consenso Web-Widget en Rama C Nocturna (`v3.0.38.62`) — 2026-12-01
 - **Estado / Rollback anterior seguro:** Commit `4f17daa` (`v3.0.38.61`).
 - **Motivo del cambio (Capturas en vivo de Lendo, 00:32, Piedras Blancas):** Con neblina fina nocturna y estrellas visibles, EUMETSAT certificaba `8 %` nubes (`0 %` centro), AROME marcaba `85 %` humedad y ECMWF `95 %` (celda gruesa mezclando costa e interior). El Widget (`v15`) usaba la humedad de AROME (`84 %`) y aplicaba la Rama C (`Despejado de noche`), mientras la App Web usaba `Math.max(AROME, ECMWF) = 95 %`, disparando el candado nocturno (`>= 90 %`) y bloqueando la Rama C en `Nublado de noche`.

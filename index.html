@@ -318,7 +318,7 @@
       <div class="footer-credits">
         <strong><span class="brand-title-astur">MeteoAstur</span><span class="brand-title-lode">Lode</span></strong>
         <button class="version-badge-footer" id="app-version-badge"
-          title="Ver historial de novedades y cambios">v3.0.38.28 📊</button>
+          title="Ver historial de novedades y cambios">v3.0.38.63 📊</button>
         <div class="footer-owner-info" style="margin-top: 6px; font-size: 0.88rem; color: var(--text-main);">
           Propietario: <strong>Manuel A. L. Barril</strong>
           <div style="font-size: 0.82rem; color: var(--primary); font-weight: 700; margin-top: 2px;">👑 Princesa</div>
@@ -407,8 +407,26 @@
       <div class="changelog-scroll modal-body">
         <div class="changelog-release current">
           <div class="release-header">
+            <span class="release-version">v3.0.38.63 ✨</span>
+            <span class="release-date">01 Dic 2026 (Actual)</span>
+          </div>
+          <ul class="changelog-list">
+            <li><span class="tag tag-feature">Satélite &amp; Precisión</span> <strong>Escudo Satelital EUMETSAT + Consenso Web y Widget Android v15</strong>:
+              <br>• Integración en directo de la máscara de nubes <strong>EUMETSAT Meteosat</strong> (día y noche) con corrección bidireccional frente a falsos despejados y falsos nublados.
+              <br>• Radar Doppler en tiempo real con franja de <strong>Próximos 60 min (cada 15 min)</strong>, calibración prudente anti-falsos orbayus y sincronización total con el <strong>Widget Android v15</strong> ya publicado en Google Play.
+            </li>
+            <li><span class="tag tag-feature">Interfaz &amp; Ocio</span> <strong>Carrusel 72h, Cordillera Multi-Estación y 52 Planes + Agenda</strong>:
+              <br>• Nueva <strong>barra interactiva de días</strong> bajo el carrusel horario de 72 h y gráficas horarias limpias con flecha direccional de viento.
+              <br>• <strong>Cordillera &amp; Nieve</strong> con previsión independiente real por estación (Pajares, Fuentes de Invierno, San Isidro y Leitariegos) e iconos de nieve estrellados de alta nitidez.
+              <br>• Pestaña <strong>Planes &amp; Ocio</strong> ampliada a <strong>52 planes asturianos</strong> con rotación diaria inteligente y nueva agenda de <strong>Mercados Semanales y Próximas Folixas</strong> con previsión local.
+            </li>
+          </ul>
+        </div>
+
+        <div class="changelog-release">
+          <div class="release-header">
             <span class="release-version">v3.0.38 🚴</span>
-            <span class="release-date">10 Nov 2026 (Actual)</span>
+            <span class="release-date">10 Nov 2026</span>
           </div>
           <ul class="changelog-list">
             <li><span class="tag tag-feature">Ciclismo &amp; Viento</span> <strong>Balance Táctico de Ida vs Vuelta y
@@ -6728,7 +6746,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=3.0.38.62').then(reg => {
+        navigator.serviceWorker.register('sw.js?v=3.0.38.63').then(reg => {
           reg.update();
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
@@ -6758,7 +6776,7 @@
   </script>
 
   <!-- Módulo Principal de la Aplicación -->
-  <script type="module" src="js/app.js?v=3.0.38.62"></script>
+  <script type="module" src="js/app.js?v=3.0.38.63"></script>
 
 
 

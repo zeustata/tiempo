@@ -9,6 +9,12 @@ Todas las novedades, mejoras y correcciones notables de **MeteoAstur Lode** se d
 - **Minor (0.X.0)**: Nuevas funcionalidades, nuevos módulos climáticos o integraciones.
 - **Patch (0.0.X)**: Corrección de errores (*bugfixes*), ajustes de diseño y optimizaciones.
 
+## [3.0.38.63] - 2026-12-01
+### Sincronización automática del badge de versión + Changelog consolidado (`v15` en Play Store)
+- **`js/app.js` e `index.html`**: el badge `#app-version-badge` del pie de página se sincroniza ahora automáticamente desde `CURRENT_APP_VERSION` (`v3.0.38.63 📊`) para evitar desfases futuros.
+- **Modal de Novedades (`#changelog-modal`) y Auto-Prompt**: actualizado con el resumen de mejoras acumuladas hasta hoy (Escudo Satelital EUMETSAT bidireccional día/noche, Radar 60 min, Cordillera & Nieve multi-estación, 52 planes + agenda de Mercados y Folixas, barra de días en carrusel 72 h y Widget Android `v15` publicado en Google Play). Activado `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'`.
+- **Anti-caché**: `v3.0.38.63`, caché `meteoasturlode-v303863-sync-changelog-v15`.
+
 ## [3.0.38.59] - 2026-11-28
 ### Satélite EUMETSAT nocturno y unanimidad solar AROME + ECMWF (Feedback Lendo)
 - **`js/services/weatherApi.js` (`applySatelliteCloudShield`)**: ampliada la salvaguarda a horario nocturno (`is_day === 0`). Cuando el consenso AROME + ECMWF certifica cielo abierto (`código <= 2` y `cloud_cover <= 50 %`) y no hay eco de radar, la máscara binaria nocturna de EUMETSAT solo puede suavizar a `código 2` (*Parcialmente nublado / nubes con luna*), nunca forzar `código 3` (*Nublado de noche*).

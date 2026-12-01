@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303862-consenso-humedad-rama-c';
+const CACHE_NAME = 'meteoasturlode-v303863-sync-changelog-v15';
 const STATIC_ASSETS = [
   './',
   './index.html',

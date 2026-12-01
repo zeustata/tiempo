@@ -52,11 +52,11 @@ const APP_MODULES = [
   { id: 'tourism', icon: '🗺️', title: 'Planes & Ocio', desc: 'Asesor meteorológico inteligente: qué hacer según el cielo en tu comarca', key: '0' }
 ];
 
-export const CURRENT_APP_VERSION = '3.0.38.62';
+export const CURRENT_APP_VERSION = '3.0.38.63';
 // Control inteligente de Auto-Prompt del Changelog (Doctrina de No-Fatiga al Usuario - Feedback Lendo):
 // Solo se incrementa ante cambios visuales grandes, módulos nuevos o novedades perceptibles.
 // En ajustes finos, calibraciones matemáticas y parches internos se mantiene para no fatigar al usuario con modales.
-export const CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38';
+export const CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63';
 
 class MeteoAsturiasApp {
   constructor() {
@@ -700,6 +700,10 @@ class MeteoAsturiasApp {
     const versionBadge = document.getElementById('app-version-badge');
     const changelogModal = document.getElementById('changelog-modal');
     const closeChangelogBtn = document.getElementById('btn-close-changelog');
+
+    if (versionBadge) {
+      versionBadge.textContent = `v${CURRENT_APP_VERSION} 📊`;
+    }
 
     if (versionBadge && changelogModal) {
       versionBadge.addEventListener('click', () => {
