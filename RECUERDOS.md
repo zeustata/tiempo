@@ -2,6 +2,11 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## ⛅ Rama C Prudente Anti-Cirros en Escudo Satelital (`v3.0.38.64`) — 2026-12-01
+- **Motivo del cambio (Banco de Ventana Lendo en vivo, 13:15, Piedras Blancas):** Con manto fino de nubes altas/medias que dejaba pasar luz (*«más bien nublado»*, METAR `LEAS CAVOK`), AROME marcaba `100 %` (`code 3`) y ECMWF `86 %` (`code 3`), pero la máscara binaria EUMETSAT `msg_fes:clm` solo devolvía `5 %` blanco (`0 %` centro) al no detectar cirros translúcidos. La Rama C (`v3.0.38.60`) bajaba el `code 3` hasta `code 1 / 15 %`, haciendo que la app mostrara *Mayormente soleado* y el widget *Despejado*.
+- **Implementación quirúrgica (Opción A, `js/services/weatherApi.js`):** En `applySatelliteCloudShield` (Rama C), si los modelos marcan cobertura alta (`cloud_cover >= 75 %`), nunca se rebaja a `code 1` (*Despejado / Mayormente soleado*); el techo de rescate queda limitado a **`code 2` (*Sol y nubes / Claros*, `cloud_cover <= 50 %`)**, preservando `code 1` solo cuando los modelos tampoco estén cerrados (`< 75 %`).
+- **Anti-caché silencioso:** `v3.0.38.64`, caché `meteoasturlode-v303864-rama-c-prudente-cirros` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto, Ley 13).
+
 ## 📋 Sincronización Automática del Badge de Versión, Changelog Consolidado y Limpieza `v14` (`v3.0.38.63`) — 2026-12-01
 - **Motivo del cambio (Captura Telegram de Lendo + confirmación de `v15` en Play Store):** La ficha pública de Google Play Store (`com.zeustata.meteoasturlode`) ya confirma publicada la `v15` (`3.0.38.61`), pero el badge `#app-version-badge` en `index.html` había quedado escrito a mano en `v3.0.38.28` y el modal `#changelog-modal` encabezaba `v3.0.38`.
 - **Implementación (`js/app.js`, `index.html`, `sw.js`, `CHANGELOG.md`):**

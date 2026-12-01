@@ -888,21 +888,25 @@ export function applySatelliteCloudShield(weather, satCloud, radarEcho = null, a
     return;
   }
 
-  // Rama C (v3.0.38.60 / v3.0.38.62): Anti-Falso Nublado cuando el satélite EUMETSAT certifica cielo limpio
+  // Rama C (v3.0.38.60 / v3.0.38.62 / v3.0.38.64): Anti-Falso Nublado prudente cuando EUMETSAT certifica cielo limpio.
   // Solo actúa sobre código 3 (Nublado sin lluvia ni niebla), sin eco radar y con candado nocturno de niebla baja
   // usando la humedad de alta resolución de AROME (_arome_humidity) para mantener consenso 100 % con el Widget Android.
+  // Prudencia anti-cirros (v3.0.38.64): si los modelos marcan manto cerrado (>= 75 %), la máscara binaria clm puede
+  // no detectar velos de nubes altas/medias; por ello nunca rebaja a código 1 (Despejado/Mayormente soleado),
+  // limitando el rescate a código 2 (Sol y nubes / Claros, 50 % nubes).
   if (satPct !== null && centerPct !== null && !hasWeakEcho && cur.weather_code === 3 && centerPct === 0 && satPct <= 25) {
     const curHumidity = cur._arome_humidity != null
       ? parseFloat(cur._arome_humidity)
       : (cur.relative_humidity_2m != null ? parseFloat(cur.relative_humidity_2m) : 0);
     const isNocturnalFogRisk = cur.is_day === 0 && curHumidity >= 90;
     if (!isNocturnalFogRisk) {
-      if (satPct <= 10) {
+      const modelsHeavyCover = (cur.cloud_cover ?? 100) >= 75;
+      if (satPct <= 10 && !modelsHeavyCover) {
         cur.weather_code = 1;
         cur.cloud_cover = Math.min(cur.cloud_cover ?? 100, Math.max(satPct, 15));
       } else {
         cur.weather_code = 2;
-        cur.cloud_cover = Math.min(cur.cloud_cover ?? 100, Math.max(satPct, 35));
+        cur.cloud_cover = Math.min(cur.cloud_cover ?? 100, modelsHeavyCover ? 50 : Math.max(satPct, 35));
       }
       cur.is_satellite_cleared = true;
       cur.satellite_cloud_pct = satPct;
