@@ -52,7 +52,7 @@ const APP_MODULES = [
   { id: 'tourism', icon: '🗺️', title: 'Planes & Ocio', desc: 'Asesor meteorológico inteligente: qué hacer según el cielo en tu comarca', key: '0' }
 ];
 
-export const CURRENT_APP_VERSION = '3.0.38.64';
+export const CURRENT_APP_VERSION = '3.0.38.65';
 // Control inteligente de Auto-Prompt del Changelog (Doctrina de No-Fatiga al Usuario - Feedback Lendo):
 // Solo se incrementa ante cambios visuales grandes, módulos nuevos o novedades perceptibles.
 // En ajustes finos, calibraciones matemáticas y parches internos se mantiene para no fatigar al usuario con modales.
@@ -156,6 +156,7 @@ class MeteoAsturiasApp {
     this.setupLiveClock();
     this.setupNetworkMonitor();
     initGyroGlass();
+    this.setupHapticFeedback();
     this.setupFullscreen();
     this.setupScrollToTop();
     this.setupModuleChipsNav();
@@ -3038,6 +3039,22 @@ class MeteoAsturiasApp {
     window.addEventListener('online', updateStatus);
     window.addEventListener('offline', updateStatus);
     updateStatus();
+  }
+
+  setupHapticFeedback() {
+    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+    let lastVibeMs = 0;
+    const selector = 'button, [role="button"], .tab-btn, .module-chip, .hourly-day-pill, .pill-btn, .action-btn, .hero-widget-pill, summary';
+    document.addEventListener('click', (e) => {
+      const target = e.target && e.target.closest ? e.target.closest(selector) : null;
+      if (!target || target.disabled) return;
+      const now = Date.now();
+      if (now - lastVibeMs < 40) return;
+      lastVibeMs = now;
+      try {
+        navigator.vibrate(10);
+      } catch (_) {}
+    }, { passive: true });
   }
 
   setupFullscreen() {

@@ -2,6 +2,10 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 📳 Micro-Vibración Háptica Táctil en Android/PWA (`v3.0.38.65`) — 2026-12-02
+- **Implementación limpia (`js/app.js` → `setupHapticFeedback`):** Añadido listener global delegado (`passive: true`, debounce `40 ms`) que dispara `navigator.vibrate(10)` al pulsar botones, pestañas, chips de módulos y pastillas interactivas en Android (Chrome, PWA y TWA de Google Play), completamente silencioso y sin errores en PC/iOS.
+- **Anti-caché silencioso:** `v3.0.38.65`, caché `meteoasturlode-v303865-haptica-tactil` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto, Ley 13).
+
 ## ⛅ Rama C Prudente Anti-Cirros en Escudo Satelital (`v3.0.38.64`) — 2026-12-01
 - **Motivo del cambio (Banco de Ventana Lendo en vivo, 13:15, Piedras Blancas):** Con manto fino de nubes altas/medias que dejaba pasar luz (*«más bien nublado»*, METAR `LEAS CAVOK`), AROME marcaba `100 %` (`code 3`) y ECMWF `86 %` (`code 3`), pero la máscara binaria EUMETSAT `msg_fes:clm` solo devolvía `5 %` blanco (`0 %` centro) al no detectar cirros translúcidos. La Rama C (`v3.0.38.60`) bajaba el `code 3` hasta `code 1 / 15 %`, haciendo que la app mostrara *Mayormente soleado* y el widget *Despejado*.
 - **Implementación quirúrgica (Opción A, `js/services/weatherApi.js`):** En `applySatelliteCloudShield` (Rama C), si los modelos marcan cobertura alta (`cloud_cover >= 75 %`), nunca se rebaja a `code 1` (*Despejado / Mayormente soleado*); el techo de rescate queda limitado a **`code 2` (*Sol y nubes / Claros*, `cloud_cover <= 50 %`)**, preservando `code 1` solo cuando los modelos tampoco estén cerrados (`< 75 %`).
