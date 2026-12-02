@@ -2,6 +2,10 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🎡 Háptica «Rueda de Reloj» en Carruseles Horizontales (`v3.0.38.66`) — 2026-12-02
+- **Implementación (`js/app.js` → `setupHapticFeedback`):** Añadido listener `scroll` en captura (`passive: true`, `WeakMap` por contenedor) que lanza un micro-tic ultra-corto de `5 ms` cada `90 px` de desplazamiento horizontal en carruseles (con freno mínimo de `80 ms`), creando sensación de pasos discretos al deslizar sin zumbido.
+- **Anti-caché silencioso:** `v3.0.38.66`, caché `meteoasturlode-v303866-haptica-carruseles` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto, Ley 13).
+
 ## 📳 Micro-Vibración Háptica Táctil en Android/PWA (`v3.0.38.65`) — 2026-12-02
 - **Implementación limpia (`js/app.js` → `setupHapticFeedback`):** Añadido listener global delegado (`passive: true`, debounce `40 ms`) que dispara `navigator.vibrate(10)` al pulsar botones, pestañas, chips de módulos y pastillas interactivas en Android (Chrome, PWA y TWA de Google Play), completamente silencioso y sin errores en PC/iOS.
 - **Anti-caché silencioso:** `v3.0.38.65`, caché `meteoasturlode-v303865-haptica-tactil` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto, Ley 13).
