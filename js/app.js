@@ -52,7 +52,7 @@ const APP_MODULES = [
   { id: 'tourism', icon: '🗺️', title: 'Planes & Ocio', desc: 'Asesor meteorológico inteligente: qué hacer según el cielo en tu comarca', key: '0' }
 ];
 
-export const CURRENT_APP_VERSION = '3.0.38.68';
+export const CURRENT_APP_VERSION = '3.0.38.69';
 // Control inteligente de Auto-Prompt del Changelog (Doctrina de No-Fatiga al Usuario - Feedback Lendo):
 // Solo se incrementa ante cambios visuales grandes, módulos nuevos o novedades perceptibles.
 // En ajustes finos, calibraciones matemáticas y parches internos se mantiene para no fatigar al usuario con modales.
@@ -3060,10 +3060,10 @@ class MeteoAsturiasApp {
       if (e.pointerType === 'mouse') return;
       const target = e.target && e.target.closest ? e.target.closest(selector) : null;
       if (!target || target.disabled) return;
-      pulse(15, 45);
+      pulse(24, 45);
     }, { capture: true, passive: true });
 
-    // Efecto «rueda de reloj» en carruseles horizontales (10 ms cada ~90 px, también durante la inercia)
+    // Efecto «rueda de reloj» en carruseles horizontales (16 ms cada ~90 px, también durante la inercia)
     const carouselStepMap = new WeakMap();
     document.addEventListener('scroll', (e) => {
       const el = e.target;
@@ -3077,7 +3077,7 @@ class MeteoAsturiasApp {
       }
       if (step !== prevStep) {
         carouselStepMap.set(el, step);
-        pulse(10, 80);
+        pulse(16, 80);
       }
     }, { capture: true, passive: true });
   }

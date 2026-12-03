@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303868-haptica-inercia';
+const CACHE_NAME = 'meteoasturlode-v303869-haptica-intensidad';
 const STATIC_ASSETS = [
   './',
   './index.html',

@@ -2,6 +2,11 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 📳 Intensidad Háptica Reforzada en Botones y Carruseles (`v3.0.38.69`) — 2026-12-03
+- **Motivo del cambio (Feedback Lendo):** Confirmado que los pulsos de `15 ms` / `10 ms` se percibían demasiado suaves en motor Android (y documentado el comportamiento nativo de *Sticky User Activation* de Chrome, que exige un primer toque antes de habilitar `navigator.vibrate()` en scroll).
+- **Implementación (`js/app.js` → `setupHapticFeedback`):** Subida la duración de pulsos a **`24 ms`** en botones, chips y pestañas (`pointerdown`, `minGapMs = 45`) y **`16 ms`** en el efecto «rueda de reloj» de carruseles horizontales (`scroll` cada `90 px`, `minGapMs = 80`).
+- **Anti-caché silencioso:** `v3.0.38.69`, caché `meteoasturlode-v303869-haptica-intensidad` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto, Ley 13).
+
 ## 🎡 Háptica «Rueda de Reloj» con Inercia Restaurada (`v3.0.38.68`) — 2026-12-03
 - **Implementación (`js/app.js` → `setupHapticFeedback`):** Retirado el filtro `touchActive` en el `scroll` de carruseles para que el efecto «rueda de reloj» (`10 ms` cada `90 px`) acompañe todo el desplazamiento por inercia al soltar el dedo, manteniendo el disparo inmediato en `pointerdown` (`15 ms`) para botones y chips.
 - **Anti-caché silencioso:** `v3.0.38.68`, caché `meteoasturlode-v303868-haptica-inercia` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto, Ley 13).
