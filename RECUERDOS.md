@@ -2,6 +2,11 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 📳 Fiabilidad Háptica en Android/PWA (`v3.0.38.67`) — 2026-12-03
+- **Motivo del cambio (Feedback Lendo):** La vibración a veces funcionaba y otras veces no al abrir la app debido a bloqueos de *user activation* en Chrome al deslizar antes de pulsar un botón, `click` sin fase de captura y pulsos demasiado breves (`5 ms` / `10 ms`) por debajo del umbral de arranque de algunos motores Android.
+- **Implementación (`js/app.js` → `setupHapticFeedback`):** Migrado el toque de botones/chips/pestañas a `pointerdown` (`capture: true`, `passive: true`) con pulso fiable de `15 ms`, seguimiento de `touchstart`/`touchend`/`touchcancel` en captura y tic de carruseles subido a `10 ms` solo bajo toque activo.
+- **Anti-caché silencioso:** `v3.0.38.67`, caché `meteoasturlode-v303867-haptica-fiable` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto, Ley 13).
+
 ## 🎡 Háptica «Rueda de Reloj» en Carruseles Horizontales (`v3.0.38.66`) — 2026-12-02
 - **Implementación (`js/app.js` → `setupHapticFeedback`):** Añadido listener `scroll` en captura (`passive: true`, `WeakMap` por contenedor) que lanza un micro-tic ultra-corto de `5 ms` cada `90 px` de desplazamiento horizontal en carruseles (con freno mínimo de `80 ms`), creando sensación de pasos discretos al deslizar sin zumbido.
 - **Anti-caché silencioso:** `v3.0.38.66`, caché `meteoasturlode-v303866-haptica-carruseles` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto, Ley 13).
