@@ -52,7 +52,7 @@ const APP_MODULES = [
   { id: 'tourism', icon: '🗺️', title: 'Planes & Ocio', desc: 'Asesor meteorológico inteligente: qué hacer según el cielo en tu comarca', key: '0' }
 ];
 
-export const CURRENT_APP_VERSION = '3.0.38.67';
+export const CURRENT_APP_VERSION = '3.0.38.68';
 // Control inteligente de Auto-Prompt del Changelog (Doctrina de No-Fatiga al Usuario - Feedback Lendo):
 // Solo se incrementa ante cambios visuales grandes, módulos nuevos o novedades perceptibles.
 // En ajustes finos, calibraciones matemáticas y parches internos se mantiene para no fatigar al usuario con modales.
@@ -3044,7 +3044,6 @@ class MeteoAsturiasApp {
   setupHapticFeedback() {
     if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
     let lastVibeMs = 0;
-    let touchActive = false;
     const selector = 'button, [role="button"], .tab-btn, .module-chip, .hourly-day-pill, .pill-btn, .action-btn, .hero-widget-pill, summary';
 
     const pulse = (ms, minGapMs) => {
@@ -3064,15 +3063,7 @@ class MeteoAsturiasApp {
       pulse(15, 45);
     }, { capture: true, passive: true });
 
-    // Seguimiento de toque activo para asegurar gesto de usuario válido en Chrome al deslizar carruseles
-    document.addEventListener('touchstart', () => {
-      touchActive = true;
-    }, { capture: true, passive: true });
-    const endTouch = () => { touchActive = false; };
-    document.addEventListener('touchend', endTouch, { capture: true, passive: true });
-    document.addEventListener('touchcancel', endTouch, { capture: true, passive: true });
-
-    // Efecto «rueda de reloj» en carruseles horizontales (10 ms fiables cada ~90 px)
+    // Efecto «rueda de reloj» en carruseles horizontales (10 ms cada ~90 px, también durante la inercia)
     const carouselStepMap = new WeakMap();
     document.addEventListener('scroll', (e) => {
       const el = e.target;
@@ -3086,9 +3077,7 @@ class MeteoAsturiasApp {
       }
       if (step !== prevStep) {
         carouselStepMap.set(el, step);
-        if (touchActive) {
-          pulse(10, 80);
-        }
+        pulse(10, 80);
       }
     }, { capture: true, passive: true });
   }

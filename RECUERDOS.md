@@ -2,6 +2,10 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🎡 Háptica «Rueda de Reloj» con Inercia Restaurada (`v3.0.38.68`) — 2026-12-03
+- **Implementación (`js/app.js` → `setupHapticFeedback`):** Retirado el filtro `touchActive` en el `scroll` de carruseles para que el efecto «rueda de reloj» (`10 ms` cada `90 px`) acompañe todo el desplazamiento por inercia al soltar el dedo, manteniendo el disparo inmediato en `pointerdown` (`15 ms`) para botones y chips.
+- **Anti-caché silencioso:** `v3.0.38.68`, caché `meteoasturlode-v303868-haptica-inercia` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto, Ley 13).
+
 ## 📳 Fiabilidad Háptica en Android/PWA (`v3.0.38.67`) — 2026-12-03
 - **Motivo del cambio (Feedback Lendo):** La vibración a veces funcionaba y otras veces no al abrir la app debido a bloqueos de *user activation* en Chrome al deslizar antes de pulsar un botón, `click` sin fase de captura y pulsos demasiado breves (`5 ms` / `10 ms`) por debajo del umbral de arranque de algunos motores Android.
 - **Implementación (`js/app.js` → `setupHapticFeedback`):** Migrado el toque de botones/chips/pestañas a `pointerdown` (`capture: true`, `passive: true`) con pulso fiable de `15 ms`, seguimiento de `touchstart`/`touchend`/`touchcancel` en captura y tic de carruseles subido a `10 ms` solo bajo toque activo.
