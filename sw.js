@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303869-haptica-intensidad';
+const CACHE_NAME = 'meteoasturlode-v303870-rama-c-overcast-dni';
 const STATIC_ASSETS = [
   './',
   './index.html',

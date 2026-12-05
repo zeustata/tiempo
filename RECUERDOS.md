@@ -2,6 +2,12 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## ☁️ Candado Diurno Unánime en Rama C Satelital (`v3.0.38.70`) — 2026-12-05
+- **Motivo del cambio (Banco de Ventana Lendo en vivo, 12:42, Piedras Blancas):** Con cielo nublado toda la mañana, AROME marcaba `code 3`, `100 %` nubes y `DNI 109,9 W/m²`, y ECMWF marcaba `84 %` nubes (`0,02 mm`), pero EUMETSAT `msg_fes:clm` infravaloraba el manto nuboso haciendo que el Widget `v15` (aún sin `v3.0.38.64`) mostrara *Sol despejado* y la App Web (`v3.0.38.69`) rebajara a *Sol y nubes* (`code 2`).
+- **Implementación quirúrgica (`js/services/weatherApi.js`):** Guardados `_arome_cloud`, `_ecmwf_cloud` y `_arome_dni` en `applyCantabricoConsensus`, y añadido candado diurno `isUnanimousOvercastLowDni` en `applySatelliteCloudShield` (Rama C): cuando ambos modelos coinciden en cielo cerrado (`>= 80 %`) y AROME tiene radiación directa baja (`< 150 W/m²`), se bloquea la Rama C para preservar `code 3` (*Nublado*).
+- **Anti-caché silencioso:** `v3.0.38.70`, caché `meteoasturlode-v303870-rama-c-overcast-dni` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto, Ley 13).
+- **📌 Pendiente para Widget Android (`v16`):** Incorporar `v3.0.38.64` + `v3.0.38.70` en `MeteoWeatherEngine.java` al generar el próximo `.aab`.
+
 ## 📳 Intensidad Háptica Reforzada en Botones y Carruseles (`v3.0.38.69`) — 2026-12-03
 - **Motivo del cambio (Feedback Lendo):** Confirmado que los pulsos de `15 ms` / `10 ms` se percibían demasiado suaves en motor Android (y documentado el comportamiento nativo de *Sticky User Activation* de Chrome, que exige un primer toque antes de habilitar `navigator.vibrate()` en scroll).
 - **Implementación (`js/app.js` → `setupHapticFeedback`):** Subida la duración de pulsos a **`24 ms`** en botones, chips y pestañas (`pointerdown`, `minGapMs = 45`) y **`16 ms`** en el efecto «rueda de reloj» de carruseles horizontales (`scroll` cada `90 px`, `minGapMs = 80`).

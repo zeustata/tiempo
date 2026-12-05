@@ -292,9 +292,12 @@ function applyCantabricoConsensus(weather, consensus, radarEcho = null, satCloud
     const rawCode = weather.current.weather_code != null ? parseInt(weather.current.weather_code, 10) : 0;
     
     // Adopción de humedad máxima en superficie (si el Centro Europeo constata saturación cantábrica >= 94%, se respeta):
-    // Conservamos la humedad fina de AROME (_arome_humidity) para el candado nocturno de Rama C (alineado con Widget v15).
+    // Conservamos la humedad, nubosidad y DNI de AROME + nubosidad ECMWF para los candados de Rama C.
     const rawHum = weather.current.relative_humidity_2m != null ? parseFloat(weather.current.relative_humidity_2m) : 0;
     weather.current._arome_humidity = rawHum;
+    weather.current._arome_cloud = rawCloud;
+    weather.current._ecmwf_cloud = ecmwfCloud;
+    weather.current._arome_dni = rawDirectIrr;
     const hum = Math.max(
       rawHum,
       consensus.current.relative_humidity_2m != null ? parseFloat(consensus.current.relative_humidity_2m) : 0
@@ -888,18 +891,21 @@ export function applySatelliteCloudShield(weather, satCloud, radarEcho = null, a
     return;
   }
 
-  // Rama C (v3.0.38.60 / v3.0.38.62 / v3.0.38.64): Anti-Falso Nublado prudente cuando EUMETSAT certifica cielo limpio.
+  // Rama C (v3.0.38.60 / v3.0.38.62 / v3.0.38.64 / v3.0.38.70): Anti-Falso Nublado prudente cuando EUMETSAT certifica cielo limpio.
   // Solo actúa sobre código 3 (Nublado sin lluvia ni niebla), sin eco radar y con candado nocturno de niebla baja
   // usando la humedad de alta resolución de AROME (_arome_humidity) para mantener consenso 100 % con el Widget Android.
-  // Prudencia anti-cirros (v3.0.38.64): si los modelos marcan manto cerrado (>= 75 %), la máscara binaria clm puede
-  // no detectar velos de nubes altas/medias; por ello nunca rebaja a código 1 (Despejado/Mayormente soleado),
-  // limitando el rescate a código 2 (Sol y nubes / Claros, 50 % nubes).
+  // Candado diurno unánime (v3.0.38.70): si ambos modelos (AROME y ECMWF) coinciden en cielo cerrado (>= 80 %)
+  // y la radiación directa de AROME es baja (< 150 W/m²), se respeta el código 3 (Nublado) frente a fallos de la máscara binaria clm.
   if (satPct !== null && centerPct !== null && !hasWeakEcho && cur.weather_code === 3 && centerPct === 0 && satPct <= 25) {
     const curHumidity = cur._arome_humidity != null
       ? parseFloat(cur._arome_humidity)
       : (cur.relative_humidity_2m != null ? parseFloat(cur.relative_humidity_2m) : 0);
     const isNocturnalFogRisk = cur.is_day === 0 && curHumidity >= 90;
-    if (!isNocturnalFogRisk) {
+    const isUnanimousOvercastLowDni = cur.is_day === 1
+      && (cur._arome_cloud ?? cur.cloud_cover ?? 0) >= 80
+      && (cur._ecmwf_cloud ?? cur.cloud_cover ?? 0) >= 80
+      && (cur._arome_dni ?? 999) < 150;
+    if (!isNocturnalFogRisk && !isUnanimousOvercastLowDni) {
       const modelsHeavyCover = (cur.cloud_cover ?? 100) >= 75;
       if (satPct <= 10 && !modelsHeavyCover) {
         cur.weather_code = 1;
