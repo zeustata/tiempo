@@ -2,11 +2,22 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🔊 Selector Inteligente de Voz Natural en el Boletín Meteorológico (`v3.0.38.71`) — 2026-12-07
+- **Motivo del cambio (Feedback Lendo):** Mejorar la naturalidad de la locución del boletín meteorológico en móviles Android y navegadores, evitando que `speechSynthesis` seleccione voces offline robóticas antiguas.
+- **Implementación (`js/utils/weatherSpeaker.js`):** Sustituido el primer match plano en `getBestSpanishVoice()` por un sistema de puntuación que prioriza voces `Natural`/`Neural`/`Wavenet`/`Enhanced`/`Premium` y voces de red (`localService === false`) en `es-ES`, penalizando voces `compact`/`espeak`, y afinada la cadencia a `rate = 0.96` y `pitch = 1.02`.
+- **Anti-caché silencioso:** `v3.0.38.71`, caché `meteoasturlode-v303871-voz-boletin-natural` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto, Ley 13).
+
 ## ☁️ Candado Diurno Unánime en Rama C Satelital (`v3.0.38.70`) — 2026-12-05
 - **Motivo del cambio (Banco de Ventana Lendo en vivo, 12:42, Piedras Blancas):** Con cielo nublado toda la mañana, AROME marcaba `code 3`, `100 %` nubes y `DNI 109,9 W/m²`, y ECMWF marcaba `84 %` nubes (`0,02 mm`), pero EUMETSAT `msg_fes:clm` infravaloraba el manto nuboso haciendo que el Widget `v15` (aún sin `v3.0.38.64`) mostrara *Sol despejado* y la App Web (`v3.0.38.69`) rebajara a *Sol y nubes* (`code 2`).
 - **Implementación quirúrgica (`js/services/weatherApi.js`):** Guardados `_arome_cloud`, `_ecmwf_cloud` y `_arome_dni` en `applyCantabricoConsensus`, y añadido candado diurno `isUnanimousOvercastLowDni` en `applySatelliteCloudShield` (Rama C): cuando ambos modelos coinciden en cielo cerrado (`>= 80 %`) y AROME tiene radiación directa baja (`< 150 W/m²`), se bloquea la Rama C para preservar `code 3` (*Nublado*).
 - **Anti-caché silencioso:** `v3.0.38.70`, caché `meteoasturlode-v303870-rama-c-overcast-dni` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto, Ley 13).
-- **📌 Pendiente para Widget Android (`v16`):** Incorporar `v3.0.38.64` + `v3.0.38.70` en `MeteoWeatherEngine.java` al generar el próximo `.aab`.
+- **📌 Pendiente para Widget Android (`v16`) — Diagnóstico de congelación + Alineación web (`2026-12-06` / confirmado en captura `2026-12-07`):**
+  1. **Fix congelación del widget en `🔄 Actualizando...` al desbloquear el móvil (4 medidas verificadas):**
+     - Añadir `goAsync()` (`PendingResult` con `finish()` en `finally`) en los 6 `AppWidgetProvider` para impedir que Android 12–16 congele/mate el hilo del `EXECUTOR` antes de terminar las peticiones de ubicación, Open-Meteo, RainViewer y EUMETSAT.
+     - Seguro anti-bloqueo visual: si falla la red o salta timeout, restaurar siempre la última hora/estado guardado en lugar de dejar el texto clavado en `Actualizando...`.
+     - Sustituir `AlarmManager.setInexactRepeating(ELAPSED_REALTIME, ...)` por **`WorkManager` periódico (30 min, `NetworkType.CONNECTED`)** para sobrevivir a Doze, ahorro de batería y reinicios.
+     - Eliminar el doble disparo en `onReceive()` (`super.onReceive()` ya invoca `onUpdate()` en `ACTION_APPWIDGET_UPDATE`).
+  2. **Alineación meteorológica con la Web:** Incorporar `v3.0.38.64` (Rama C prudente anti-cirros) + `v3.0.38.70` (candado diurno unánime `>= 80 %` y `DNI < 150 W/m²`) en `MeteoWeatherEngine.java` al generar el próximo `.aab`.
 
 ## 📳 Intensidad Háptica Reforzada en Botones y Carruseles (`v3.0.38.69`) — 2026-12-03
 - **Motivo del cambio (Feedback Lendo):** Confirmado que los pulsos de `15 ms` / `10 ms` se percibían demasiado suaves en motor Android (y documentado el comportamiento nativo de *Sticky User Activation* de Chrome, que exige un primer toque antes de habilitar `navigator.vibrate()` en scroll).

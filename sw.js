@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303870-rama-c-overcast-dni';
+const CACHE_NAME = 'meteoasturlode-v303871-voz-boletin-natural';
 const STATIC_ASSETS = [
   './',
   './index.html',

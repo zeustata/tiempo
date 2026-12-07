@@ -102,22 +102,32 @@ export function generateWeatherSpeechScript(concejo, weatherData) {
 }
 
 /**
- * Selecciona la mejor voz en español disponible en el sistema
+ * Selecciona la mejor voz en español disponible en el sistema por puntuación de calidad
  */
 function getBestSpanishVoice() {
   if (!('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices() || [];
   if (!voices.length) return null;
 
-  // Prioridades: 1. es-ES natural, 2. Google/Microsoft/Apple es-ES, 3. cualquier es-*
-  const esSpain = voices.find(v => v.lang === 'es-ES' && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Siri') || v.name.includes('Pablo') || v.name.includes('Laura') || v.name.includes('Helena')));
-  if (esSpain) return esSpain;
-
-  const anySpain = voices.find(v => v.lang === 'es-ES' || v.lang === 'es_ES');
-  if (anySpain) return anySpain;
-
-  const anySpanish = voices.find(v => v.lang.startsWith('es'));
-  return anySpanish || voices[0];
+  let best = null;
+  let bestScore = -1;
+  for (const v of voices) {
+    const lang = (v.lang || '').replace('_', '-').toLowerCase();
+    if (!lang.startsWith('es')) continue;
+    const name = (v.name || '').toLowerCase();
+    let score = lang === 'es-es' ? 50 : 10;
+    if (name.includes('natural') || name.includes('neural') || name.includes('wavenet')) score += 60;
+    if (name.includes('enhanced') || name.includes('premium') || name.includes('online')) score += 40;
+    if (v.localService === false) score += 30;
+    if (name.includes('ximena') || name.includes('elvira') || name.includes('alvaro') || name.includes('lucia') || name.includes('monica') || name.includes('siri')) score += 25;
+    else if (name.includes('google') || name.includes('helena') || name.includes('laura') || name.includes('pablo')) score += 15;
+    if (name.includes('compact') || name.includes('espeak')) score -= 30;
+    if (score > bestScore) {
+      bestScore = score;
+      best = v;
+    }
+  }
+  return best || voices[0];
 }
 
 /**
@@ -173,8 +183,8 @@ export function toggleWeatherSpeech(concejo, weatherData) {
   currentUtterance = utterance;
 
   utterance.lang = 'es-ES';
-  utterance.rate = 1.02; // Cadencia natural y ágil
-  utterance.pitch = 1.0;
+  utterance.rate = 0.96; // Cadencia más natural y menos mecánica
+  utterance.pitch = 1.02;
 
   const voice = getBestSpanishVoice();
   if (voice) {
