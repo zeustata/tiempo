@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303871-voz-boletin-natural';
+const CACHE_NAME = 'meteoasturlode-v303872-bienvenida-lodemotion';
 const STATIC_ASSETS = [
   './',
   './index.html',

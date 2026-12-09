@@ -2,6 +2,22 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🎬 Vídeo de Bienvenida LodeMotion (Onboarding `v16` + Botón en Ajustes) (`v3.0.38.72`) — 2026-12-09
+- **Motivo del cambio (Propuesta Lendo):** Presentar las funciones clave de MeteoAstur Lode a los nuevos usuarios en su primera apertura (`v16+`) mediante un LodeMotion vertical con voz de **Ximena** y capturas reales de la app, y ofrecer acceso permanente desde Ajustes.
+- **Implementación (`index.html`, `js/app.js`, `sw.js`, `assets/meteoastur_bienvenida.mp4`):**
+  1. Generado el LodeMotion de bienvenida (`videos/meteoastur_lode_bienvenida/` en `LodeMotion`) y optimizado con FFmpeg para móvil (`720×1280`, `+faststart`, `2,01 MB`) en `assets/meteoastur_bienvenida.mp4` (fuera del precache de `sw.js` para no penalizar el arranque).
+  2. Añadido modal `#welcome-video-modal` (Opción A: portada con botón *«▶ Ver presentación (44 s)»* + *«Entrar ahora»* en primera apertura; reproducción directa con sonido garantizado `muted=false, volume=1.0` al pulsar).
+  3. Añadido botón **«🎬 ¿Qué es MeteoAstur Lode?»** en el menú de Utilidades/Ajustes justo encima de *Modelo Meteorológico*.
+  4. Filtrado de arranque en `checkWelcomeVideoAutoPrompt()`: solo dispara la primera vez (`meteoastur_welcome_seen_v16`), **inhibido en `appv < 16`** para no saltar en la `v15` actual de Play Store, con parámetro de pruebas `?test_welcome=1`.
+- **Anti-caché silencioso:** `v3.0.38.72`, caché `meteoasturlode-v303872-bienvenida-lodemotion` (`CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto, Ley 13).
+
+## 📱 Widget Android `v16` (`3.0.38.71`) en Prueba Física APK — 2026-12-09
+- **Estado:** ⏳ **Pendiente de generar y subir el `.aab` oficial `v16` a Google Play Store** tras las pruebas físicas de Lendo en su móvil con la APK firmada `MeteoAstur_v3.0.38.71_TEST16.apk` (`6,49 MB`, enviada al buzón de Telegram).
+- **Cambios aplicados en `C:\Users\NUC\Downloads\IA\MeteoAstur_Android_Widget`:**
+  1. **Fix congelación en `🔄 Actualizando...`:** añadido `goAsync()` (`PendingResult` con `finish()` en `finally`) en los 6 `AppWidgetProvider`, seguro anti-bloqueo visual `restoreLastValidDateState()` en `MeteoWeatherEngine.java` (restaura fecha e icono si falla la red o hay timeout), sustitución de `AlarmManager` por **`WorkManager` periódico cada 30 min** (`MeteoWidgetWorker.java` con `NetworkType.CONNECTED` y `androidx.work:work-runtime:2.9.1`) y eliminación del doble disparo en `onReceive()` para `ACTION_APPWIDGET_UPDATE`.
+  2. **Alineación meteorológica con la Web (`MeteoWeatherEngine.java`):** portados `v3.0.38.64` (Rama C prudente anti-cirros: si cobertura modelada `>= 75 %`, techo en `code 2`) y `v3.0.38.70` (candado diurno unánime: si AROME y ECMWF `>= 80 %` y `DNI < 150 W/m²`, bloquea Rama C para mantener `code 3` Nublado).
+  3. **Versión y verificación:** subido a `versionCode 16` / `versionName "3.0.38.71"` en `app/build.gradle`, auditoría `verify_pre_aab.py` superada al 100 % (6/6) y compilada `MeteoAstur_v3.0.38.71_TEST16.apk` (aún sin generar `.aab` ni borrar `app-release-bundle-v15.aab` hasta confirmar publicación de `v16` en Play Console).
+
 ## 🔊 Selector Inteligente de Voz Natural en el Boletín Meteorológico (`v3.0.38.71`) — 2026-12-07
 - **Motivo del cambio (Feedback Lendo):** Mejorar la naturalidad de la locución del boletín meteorológico en móviles Android y navegadores, evitando que `speechSynthesis` seleccione voces offline robóticas antiguas.
 - **Implementación (`js/utils/weatherSpeaker.js`):** Sustituido el primer match plano en `getBestSpanishVoice()` por un sistema de puntuación que prioriza voces `Natural`/`Neural`/`Wavenet`/`Enhanced`/`Premium` y voces de red (`localService === false`) en `es-ES`, penalizando voces `compact`/`espeak`, y afinada la cadencia a `rate = 0.96` y `pitch = 1.02`.

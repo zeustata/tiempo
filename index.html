@@ -6309,6 +6309,44 @@
     </div>
   </div>
 
+  <!-- MODAL DE BIENVENIDA Y PRESENTACIÓN EN VÍDEO (v3.0.38.72) -->
+  <div id="welcome-video-modal" class="modal-overlay" style="display: none; z-index: 9999;">
+    <div class="modal-card" style="max-width: 420px; width: 94vw; box-sizing: border-box; overflow: hidden; padding: 0;">
+      <div class="modal-header" style="padding: 14px 16px;">
+        <div style="min-width: 0;">
+          <h3 style="margin: 0; font-size: 1.05rem;">🎬 MeteoAstur Lode</h3>
+          <span class="modal-subtitle" id="welcome-modal-subtitle">Tu estación meteorológica de Asturias</span>
+        </div>
+        <button id="btn-close-welcome-video" class="btn-close" aria-label="Cerrar presentación">&times;</button>
+      </div>
+      <div class="modal-body" style="padding: 16px; box-sizing: border-box;">
+        <!-- Vista 1: Portada de Bienvenida (Opción A) -->
+        <div id="welcome-cover-view" style="text-align: center;">
+          <div style="width: 72px; height: 72px; margin: 4px auto 12px; border-radius: 20px; background: linear-gradient(135deg, #0284c7, #38bdf8); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; box-shadow: 0 10px 28px rgba(56, 189, 248, 0.35);">🌤️</div>
+          <h4 style="margin: 0 0 8px; font-size: 1.15rem; color: #f8fafc;">¡Bienvenido a MeteoAstur Lode!</h4>
+          <p style="margin: 0 0 18px; font-size: 0.9rem; line-height: 1.45; color: #cbd5e1;">
+            Descubre en 44 segundos cómo exprimir al máximo el consenso cantábrico, el radar en vivo, playas, cordillera, planes y widgets.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button id="btn-play-welcome-video" type="button" style="width: 100%; padding: 13px 16px; border: none; border-radius: 14px; background: linear-gradient(135deg, #0284c7, #38bdf8); color: #ffffff; font-weight: 800; font-size: 0.98rem; cursor: pointer; box-shadow: 0 8px 22px rgba(2, 132, 199, 0.35);">
+              ▶ Ver presentación (44 s)
+            </button>
+            <button id="btn-skip-welcome-video" type="button" style="width: 100%; padding: 11px 16px; border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; background: rgba(15, 23, 42, 0.55); color: #cbd5e1; font-weight: 600; font-size: 0.9rem; cursor: pointer;">
+              Entrar ahora
+            </button>
+          </div>
+        </div>
+        <!-- Vista 2: Reproductor de Vídeo -->
+        <div id="welcome-player-view" style="display: none;">
+          <video id="welcome-promo-video" src="./assets/meteoastur_bienvenida.mp4" controls playsinline preload="none" style="width: 100%; max-height: 66vh; border-radius: 14px; background: #07101f; display: block; outline: none;"></video>
+          <button id="btn-done-welcome-video" type="button" style="width: 100%; margin-top: 12px; padding: 11px 16px; border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 12px; background: rgba(2, 132, 199, 0.2); color: #e0f2fe; font-weight: 700; font-size: 0.92rem; cursor: pointer;">
+            ✓ Empezar a usar MeteoAstur Lode
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL DE NAVEGACIÓN Y UTILIDADES -->
   <div id="nav-modal" class="modal-overlay" style="display: none;">
     <div class="modal-card modal-nav-modules">
@@ -6320,6 +6358,20 @@
         <button id="btn-close-nav" class="btn-close" aria-label="Cerrar menú">&times;</button>
       </div>
       <div class="modal-body nav-modal-body" id="nav-modal-grid">
+        <button id="btn-open-welcome-video" class="nav-tool-card" type="button">
+          <div class="nav-tool-card-left">
+            <span class="nav-tool-icon">🎬</span>
+            <div class="nav-tool-details">
+              <span class="nav-tool-name">¿Qué es MeteoAstur Lode?</span>
+              <div class="nav-tool-badge-row">
+                <span class="nav-tool-badge" style="background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35);">✨ Presentación · 44 s</span>
+              </div>
+              <span class="nav-tool-desc">Descubre en vídeo todas las funciones: radar, playas, nieve y widgets.</span>
+            </div>
+          </div>
+          <span class="nav-tool-chevron">➔</span>
+        </button>
+
         <button id="btn-open-model-modal" class="nav-tool-card" type="button">
           <div class="nav-tool-card-left">
             <span class="nav-tool-icon" id="current-model-icon">🌟</span>
@@ -6746,7 +6798,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=3.0.38.71').then(reg => {
+        navigator.serviceWorker.register('sw.js?v=3.0.38.72').then(reg => {
           reg.update();
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
@@ -6776,7 +6828,7 @@
   </script>
 
   <!-- Módulo Principal de la Aplicación -->
-  <script type="module" src="js/app.js?v=3.0.38.71"></script>
+  <script type="module" src="js/app.js?v=3.0.38.72"></script>
 
 
 

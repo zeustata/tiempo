@@ -52,7 +52,7 @@ const APP_MODULES = [
   { id: 'tourism', icon: '🗺️', title: 'Planes & Ocio', desc: 'Asesor meteorológico inteligente: qué hacer según el cielo en tu comarca', key: '0' }
 ];
 
-export const CURRENT_APP_VERSION = '3.0.38.71';
+export const CURRENT_APP_VERSION = '3.0.38.72';
 // Control inteligente de Auto-Prompt del Changelog (Doctrina de No-Fatiga al Usuario - Feedback Lendo):
 // Solo se incrementa ante cambios visuales grandes, módulos nuevos o novedades perceptibles.
 // En ajustes finos, calibraciones matemáticas y parches internos se mantiene para no fatigar al usuario con modales.
@@ -167,6 +167,8 @@ class MeteoAsturiasApp {
     try { localStorage.removeItem('meteoastur_hourly_view'); } catch (e) {}
 
     // Auto-apertura inmediata del modal de Novedades si hay nueva versión (Doctrina Constitucional 13)
+    this.setupWelcomeVideoModal();
+    this.checkWelcomeVideoAutoPrompt();
     this.checkChangelogAutoPrompt();
     this.checkAutoLocationPrompt();
 
@@ -1007,7 +1009,107 @@ class MeteoAsturiasApp {
     }, 850);
   }
 
+  setupWelcomeVideoModal() {
+    const modal = document.getElementById('welcome-video-modal');
+    const coverView = document.getElementById('welcome-cover-view');
+    const playerView = document.getElementById('welcome-player-view');
+    const video = document.getElementById('welcome-promo-video');
+    const btnClose = document.getElementById('btn-close-welcome-video');
+    const btnPlay = document.getElementById('btn-play-welcome-video');
+    const btnSkip = document.getElementById('btn-skip-welcome-video');
+    const btnDone = document.getElementById('btn-done-welcome-video');
+    const btnOpenFromSettings = document.getElementById('btn-open-welcome-video');
+    const navModal = document.getElementById('nav-modal');
+
+    if (!modal) return;
+
+    const markWelcomeSeen = () => {
+      try {
+        localStorage.setItem('meteoastur_welcome_seen_v16', '1');
+      } catch (e) {}
+    };
+
+    const closeWelcomeModal = () => {
+      if (video) {
+        try {
+          video.pause();
+          video.currentTime = 0;
+        } catch (e) {}
+      }
+      markWelcomeSeen();
+      modal.style.display = 'none';
+    };
+
+    const showPlayerAndPlay = () => {
+      if (coverView) coverView.style.display = 'none';
+      if (playerView) playerView.style.display = 'block';
+      if (video) {
+        video.removeAttribute('muted');
+        video.muted = false;
+        video.volume = 1.0;
+        try { video.currentTime = 0; } catch (e) {}
+        video.play().catch(() => {});
+      }
+    };
+
+    this.openWelcomeVideoModal = (directPlay = false) => {
+      modal.style.display = 'flex';
+      if (directPlay) {
+        showPlayerAndPlay();
+      } else {
+        if (coverView) coverView.style.display = 'block';
+        if (playerView) playerView.style.display = 'none';
+      }
+    };
+
+    if (btnPlay) btnPlay.addEventListener('click', showPlayerAndPlay);
+    if (btnSkip) btnSkip.addEventListener('click', closeWelcomeModal);
+    if (btnDone) btnDone.addEventListener('click', closeWelcomeModal);
+    if (btnClose) btnClose.addEventListener('click', closeWelcomeModal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeWelcomeModal();
+    });
+
+    if (btnOpenFromSettings) {
+      btnOpenFromSettings.addEventListener('click', () => {
+        if (navModal) navModal.style.display = 'none';
+        this.openWelcomeVideoModal(true);
+      });
+    }
+  }
+
+  checkWelcomeVideoAutoPrompt() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const forceTest = params.get('test_welcome') === '1';
+      const appvParam = params.get('appv');
+      const appvNum = appvParam !== null ? parseInt(appvParam, 10) : null;
+
+      // En app Android v15 o inferior no disparar bienvenida automática
+      if (!forceTest && appvNum !== null && !Number.isNaN(appvNum) && appvNum < 16) {
+        return;
+      }
+
+      const alreadySeen = localStorage.getItem('meteoastur_welcome_seen_v16') === '1';
+      if (!forceTest && alreadySeen) return;
+
+      this._welcomeAutoPromptPending = true;
+      setTimeout(() => {
+        if (this.hasActiveEmergencyAlert) return;
+        const emergencyModal = document.getElementById('emergency-alert-modal');
+        if (emergencyModal && emergencyModal.style.display === 'flex') return;
+        if (typeof this.openWelcomeVideoModal === 'function') {
+          this.openWelcomeVideoModal(false);
+        }
+      }, 900);
+    } catch (e) {
+      console.warn('[MeteoAstur] Error al comprobar bienvenida v16:', e);
+    }
+  }
+
   checkChangelogAutoPrompt() {
+    if (this._welcomeAutoPromptPending) return;
     const CURRENT_CHANGELOG_VERSION = CURRENT_CHANGELOG_PROMPT_VERSION;
     const STORAGE_KEY = 'meteoastur_changelog_seen';
     try {
