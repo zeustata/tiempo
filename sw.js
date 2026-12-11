@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303874-calibracion-orbayu';
+const CACHE_NAME = 'meteoasturlode-v303875-iconos-animados';
 const STATIC_ASSETS = [
   './',
   './index.html',

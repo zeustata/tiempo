@@ -36,7 +36,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <!-- Estilos de la Aplicación con Cache Busting -->
-  <link rel="stylesheet" href="css/main.css?v=3.0.25.11">
+  <link rel="stylesheet" href="css/main.css?v=3.0.38.75">
   <link rel="stylesheet" href="css/components.css?v=3.0.38.57">
   <link rel="stylesheet" href="css/weather-themes.css?v=3.0.25.11">
 </head>
@@ -6798,7 +6798,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=3.0.38.72').then(reg => {
+        navigator.serviceWorker.register('sw.js?v=3.0.38.75').then(reg => {
           reg.update();
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
@@ -6828,7 +6828,7 @@
   </script>
 
   <!-- Módulo Principal de la Aplicación -->
-  <script type="module" src="js/app.js?v=3.0.38.72"></script>
+  <script type="module" src="js/app.js?v=3.0.38.75"></script>
 
 
 

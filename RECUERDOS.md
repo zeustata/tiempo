@@ -2,6 +2,11 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## ✨ Micro-Animaciones Meteorológicas en Iconos SVG (`v3.0.38.75`) — 2026-12-11
+- **Motivo del cambio (Propuesta Lendo):** Dotar de animación meteorológica real (más allá de la respiración estática) a los iconos SVG del pack por defecto (`astur`) manteniendo 100 % el estilo visual de MeteoAstur Lode.
+- **Implementación (`css/main.css`):** Añadidas micro-animaciones CSS puras (`@keyframes`) sobre las piezas internas de cada icono: rotación lenta de rayos del sol (`22s`), parpadeo suave de estrellas en luna despejada (`2,8s`), vaivén horizontal calmado en nubes/borrina (`3,6s`), caída suave de gotas en orbayu/lluvia/chubascos (`1,5s`), destello eléctrico puntual en tormentas (`3,2s`) y balanceo de copos en nieve (`2,8s`), respetando `prefers-reduced-motion` y con cero cambios en JS.
+- **Anti-caché silencioso:** `v3.0.38.75`, caché `meteoasturlode-v303875-iconos-animados` (`sw.js`, `index.html` con `css/main.css?v=3.0.38.75`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto, Ley 13).
+
 ## 🎬 Vídeo de Bienvenida LodeMotion (Onboarding `v16` + Botón en Ajustes) (`v3.0.38.72`) — 2026-12-09
 - **Motivo del cambio (Propuesta Lendo):** Presentar las funciones clave de MeteoAstur Lode a los nuevos usuarios en su primera apertura (`v16+`) mediante un LodeMotion vertical con voz de **Ximena** y capturas reales de la app, y ofrecer acceso permanente desde Ajustes.
 - **Implementación (`index.html`, `js/app.js`, `sw.js`, `assets/meteoastur_bienvenida.mp4`):**
