@@ -6,6 +6,13 @@ Este documento contiene la memoria permanente del proyecto, sus acuerdos de desa
 - **Armonía integral (Ley 14):** inyectado atributo `data-wx="${weatherInfo.svgKey}"` en `renderWeatherIconHtml()` (`js/utils/weatherIcons.js`) y añadidas reglas CSS universales `svg[data-wx="..."]` en `css/main.css` para que los **9 packs SVG** (*Astur, Glass, Futuro, Neón, Pixel, Sketch, Halloween, Papá Noel y Reyes*) tengan micro-animaciones meteorológicas acordes al estado real, respetando `prefers-reduced-motion`.
 - **Anti-caché silencioso:** `v3.0.38.76`, caché `meteoasturlode-v303876-iconos-animados-todos` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto).
 
+## 🏆 Investigación Estratégica: Cómo Ganar a `eltiempo.es` / Generalistas en Asturias (2026-12-11)
+- **Hallazgo clave de mercado en Asturias:** los usuarios asturianos se quejan de que **ninguna app generalista cubre sola Asturias** y se ven obligados a usar 4 apps a la vez (*AEMET* para el orbayu, *Tiempo & Radar* para ver si abre en 30 min, *iMar/Playas* para mareas/olas y *Meteoblue/Windy* para Picos de Europa). **MeteoAstur Lode ya unifica las 4 en una sola app sin anuncios.**
+- **Plan de 3 palancas para arrasar en Asturias:**
+  1. **Impacto visual en los primeros 3 segundos:** llevar el icono Hero principal a animación fluida pieza a pieza (gotas en cascada desfasada, halo solar vivo, copos girando, relámpago real) manteniendo 100 % la identidad visual de MeteoAstur Lode y cero publicidad.
+  2. **Respuesta instantánea «¿Orbayu ahora o abre en 30 min?»:** destacar un mini-resumen directo de radar/satélite en la tarjeta principal para resolver en 1 segundo la duda típica asturiana.
+  3. **Despliegue de Widget Android `v16` (`.aab`):** publicar en Google Play el widget ya corregido (`WorkManager` + `goAsync` + alineación EUMETSAT) para ofrecer la mejor experiencia nativa en pantalla de inicio.
+
 ## ✨ Micro-Animaciones Meteorológicas en Iconos SVG (`v3.0.38.75`) — 2026-12-11
 - **Motivo del cambio (Propuesta Lendo):** Dotar de animación meteorológica real (más allá de la respiración estática) a los iconos SVG del pack por defecto (`astur`) manteniendo 100 % el estilo visual de MeteoAstur Lode.
 - **Implementación (`css/main.css`):** Añadidas micro-animaciones CSS puras (`@keyframes`) sobre las piezas internas de cada icono: rotación lenta de rayos del sol (`22s`), parpadeo suave de estrellas en luna despejada (`2,8s`), vaivén horizontal calmado en nubes/borrina (`3,6s`), caída suave de gotas en orbayu/lluvia/chubascos (`1,5s`), destello eléctrico puntual en tormentas (`3,2s`) y balanceo de copos en nieve (`2,8s`), respetando `prefers-reduced-motion` y con cero cambios en JS.
