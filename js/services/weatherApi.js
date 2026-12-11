@@ -394,7 +394,7 @@ function applyCantabricoConsensus(weather, consensus, radarEcho = null, satCloud
     // Blindaje Gijón (2026-12-11): hasEcmwfSolarDry NUNCA puede activarse si el propio ECMWF marca código de lluvia (>= 50)
     // ni si AROME constata cielo cerrado a oscuras (rawCloud >= 90% y rawDirectIrr < 80 W/m²).
     const isAromeDarkOvercast = rawCloud >= 90 && rawDirectIrr < 80;
-    const isEcmwfExplicitRainOvercast = (eCode != null && eCode >= 50) && ePrecip > 0 && rawCloud >= 85 && rawDirectIrr < 80;
+    const isEcmwfExplicitRainOvercast = (eCode != null && eCode >= 50) && ePrecip >= 0.1 && hum >= 82 && rawCloud >= 85 && rawDirectIrr < 80;
     const hasEcmwfSolarDry = (eDirectIrr >= 100 || eSw >= 200) && ePrecip < 0.5 && !hasRadarRain && (eCode === null || eCode < 50) && !isAromeDarkOvercast;
     const isEcmwfDryNow = (ePrecip < 0.1 && curEPrecip < 0.1 &&
       (eCode === null || eCode <= 3 || eCode === 45 || eCode === 48) &&

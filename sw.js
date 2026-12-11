@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303873-fix-orbayu-gijon';
+const CACHE_NAME = 'meteoasturlode-v303874-calibracion-orbayu';
 const STATIC_ASSETS = [
   './',
   './index.html',
