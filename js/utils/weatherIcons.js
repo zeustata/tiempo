@@ -156,8 +156,9 @@ export function getWeatherInfo(code, isDay = 1, precipitation = null, pop = null
     // b) El pluviómetro marca < 1.0 mm pero la humedad en superficie es seca (h < 85% virga).
     // Si la probabilidad del ensamble es alta (prob >= 40%), se respeta la lluvia y jamás se anula a 'Nublado'.
     const isUnconfirmedByEnsemble = !hasPop || prob < 40;
+    const isDarkClosedOvercastDrizzle = isDrizzleCode && cc !== null && cc >= 85 && irr < 80 && (h === null || h >= 70);
     const isZeroPrecipDryHum = !isPhysicallyRaining && isDrizzleCode && h !== null && h < 70;
-    if (isSolarPhantomDrizzle || (isUnconfirmedByEnsemble && (isZeroPrecipDryHum || isDryDrizzleVirga))) {
+    if ((isSolarPhantomDrizzle || (isUnconfirmedByEnsemble && (isZeroPrecipDryHum || isDryDrizzleVirga))) && !isDarkClosedOvercastDrizzle) {
       isExplicitRainCode = false;
       base = {
         label: isNight ? 'Nublado de noche' : 'Nublado / Cubiertu',

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303872-bienvenida-lodemotion';
+const CACHE_NAME = 'meteoasturlode-v303873-fix-orbayu-gijon';
 const STATIC_ASSETS = [
   './',
   './index.html',

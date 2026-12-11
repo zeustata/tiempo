@@ -7695,3 +7695,9 @@ ICONO | ESTADO EN METEOASTUR LODE              | NUBES (cc)  | RAD. DIRECTA (irr
 
 
 
+
+
+## Hito v3.0.38.73 (2026-12-11) — Blindaje Orbayu / Llovizna Real en Cielo Cerrado (Caso Real Gijón)
+- **Corrección de consenso (`js/services/weatherApi.js`):** impedido que `hasEcmwfSolarDry` anule la llovizna cuando el propio ECMWF marca código de precipitación activa (`eCode >= 50`) o cuando AROME constata cielo cerrado sin sol (`rawCloud >= 90 %` y `rawDirectIrr < 80 W/m²`). Añadido `isEcmwfExplicitRainOvercast` para rescatar la llovizna real (`eCode >= 50 && ePrecip > 0`) bajo cielo cubierto en lugar de borrarla con `isEscampadaActive`.
+- **Coherencia visual (`js/utils/weatherIcons.js`):** protegido `code = 51` (orbayu/llovizna) bajo cielo cerrado a oscuras (`cc >= 85 %`, `irr < 80 W/m²`, `h >= 70 %`) para que el filtro anti-orbayu fantasma no lo rebaje a Nublado / Sol y nubes cuando está lloviendo en la calle.
+- **Anti-caché (`sw.js`, `js/app.js`):** actualizada caché a `meteoasturlode-v303873-fix-orbayu-gijon` y `CURRENT_APP_VERSION = '3.0.38.73'` (auto-prompt silencioso sin fatiga, Ley 13).

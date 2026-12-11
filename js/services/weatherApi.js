@@ -391,19 +391,23 @@ function applyCantabricoConsensus(weather, consensus, radarEcho = null, satCloud
     // 1) Si ambos modelos marcan seco y el radar está limpio -> Seco.
     // 2) Desempate 2 contra 1 (Escampada confirmada por Radar + Europeo, o Claridad Solar de ECMWF >= 100 W/m²,
     //    o Pluviómetro instantáneo de 15 min en 0.0 mm + Radar seco):
-    const hasEcmwfSolarDry = (eDirectIrr >= 100 || eSw >= 200) && ePrecip < 0.5 && !hasRadarRain;
+    // Blindaje Gijón (2026-12-11): hasEcmwfSolarDry NUNCA puede activarse si el propio ECMWF marca código de lluvia (>= 50)
+    // ni si AROME constata cielo cerrado a oscuras (rawCloud >= 90% y rawDirectIrr < 80 W/m²).
+    const isAromeDarkOvercast = rawCloud >= 90 && rawDirectIrr < 80;
+    const isEcmwfExplicitRainOvercast = (eCode != null && eCode >= 50) && ePrecip > 0 && rawCloud >= 85 && rawDirectIrr < 80;
+    const hasEcmwfSolarDry = (eDirectIrr >= 100 || eSw >= 200) && ePrecip < 0.5 && !hasRadarRain && (eCode === null || eCode < 50) && !isAromeDarkOvercast;
     const isEcmwfDryNow = (ePrecip < 0.1 && curEPrecip < 0.1 &&
       (eCode === null || eCode <= 3 || eCode === 45 || eCode === 48) &&
       (curECode === null || curECode <= 3 || curECode === 45 || curECode === 48)) || hasEcmwfSolarDry;
 
     const isRadarConfirmedClean = Boolean(radarEcho && !hasRadarRain);
     const isExtremeOrbayuMeon = hum >= 94 && rawDirectIrr < 80;
-    const is15MinAndRadarDry = !hasRadarRain && rawPrecip < 0.1 && (
+    const is15MinAndRadarDry = !hasRadarRain && !isEcmwfExplicitRainOvercast && rawPrecip < 0.1 && (
       rawCode <= 3 ||
       ePrecip <= 0.1 ||
       (isRadarConfirmedClean && ePrecip <= 0.3 && !isExtremeOrbayuMeon)
     );
-    const isRadarAndEcmwfDryVeto = (!hasRadarRain && isEcmwfDryNow && rawPrecip < 1.5) || is15MinAndRadarDry;
+    const isRadarAndEcmwfDryVeto = (!hasRadarRain && !isEcmwfExplicitRainOvercast && isEcmwfDryNow && rawPrecip < 1.5) || is15MinAndRadarDry;
 
     const isBothModelsDryCurrent = ((rawPrecip < 0.1 && ePrecip < 0.1 && curEPrecip < 0.1) &&
       (rawCode <= 3 && (eCode === null || eCode <= 3 || eCode === 45) && (curECode === null || curECode <= 3)) &&
@@ -414,15 +418,16 @@ function applyCantabricoConsensus(weather, consensus, radarEcho = null, satCloud
     // RESGUARDO DE ESCAMPADA INMEDIATA (Feedback de Lendo - Ley 27):
     // Solo se respeta la escampada si ninguno de los modelos prevé lluvia activa (códigos < 50),
     // o si hay veto 2 de 3 (Radar seco + ECMWF seco).
-    const isEscampadaActive = isBothModelsDryCurrent || isRadarAndEcmwfDryVeto || (
+    const isEscampadaActive = !isEcmwfExplicitRainOvercast && (isBothModelsDryCurrent || isRadarAndEcmwfDryVeto || (
       rawPrecip < 0.1 && rawCode <= 3 &&
       ePrecip < 0.2 && curEPrecip < 0.2 &&
       (eCode === null || eCode <= 3) &&
       (curECode === null || curECode <= 3) &&
       curEPop < 50
-    );
+    ));
 
     const isCurrentRainRescue = !isBothModelsDryCurrent && !isEscampadaActive && (
+      isEcmwfExplicitRainOvercast ||
       (ePrecip >= 0.3) ||
       (curEPrecip >= 0.3 && curEPop >= 60) ||
       ((ePrecip >= 0.1 || curEPrecip >= 0.1) && (rawCode >= 50 || (eCode && eCode >= 50) || (curECode && curECode >= 50) || curEPop >= 60))
