@@ -2805,9 +2805,55 @@ body:-webkit-full-screen .app-container {
   animation: maSnowSway 2.8s ease-in-out infinite;
 }
 
+/* Armonía universal (Ley 14): resto de packs SVG (Glass, Futuro, Neón, Pixel, Sketch, Halloween, Papá Noel, Reyes) */
+@keyframes maSunWarmPulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 5px rgba(250, 204, 21, 0.35)); }
+  50% { transform: scale(1.04); filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.65)); }
+}
+
+svg[data-wx="clear-day"]:not(.icon-comic-sun),
+svg[data-wx="mostly-clear-day"]:not(.icon-comic-mostly-clear) {
+  animation: maSunWarmPulse 4s ease-in-out infinite;
+}
+
+svg[data-wx="clear-night"]:not(.icon-comic-moon),
+svg[data-wx="mostly-clear-night"]:not(.icon-comic-moon) {
+  animation: maStarTwinkle 3.4s ease-in-out infinite;
+}
+
+svg[data-wx="partly-cloudy-day"]:not(.icon-comic-cloud-sun),
+svg[data-wx="partly-cloudy-night"]:not(.icon-comic-cloud-moon),
+svg[data-wx="cloudy"]:not(.icon-comic-cloud),
+svg[data-wx="fog"]:not(.icon-comic-fog),
+svg[data-wx="wet-fog"]:not(.icon-comic-wet-fog),
+svg[data-wx="resol"]:not(.icon-comic-resol) {
+  animation: maCloudDrift 3.8s ease-in-out infinite;
+}
+
+svg[data-wx="drizzle"]:not(.icon-comic-orbayu),
+svg[data-wx="showers"]:not(.icon-comic-showers),
+svg[data-wx="rain"]:not(.icon-comic-rain),
+svg[data-wx="heavy-rain"]:not(.icon-comic-heavy-rain) {
+  animation: maSnowSway 1.9s ease-in-out infinite;
+}
+
+svg[data-wx="storm"]:not(.icon-comic-storm),
+svg[data-wx="hail"]:not(.icon-comic-hail) {
+  animation: maStormFlash 3.2s ease-in-out infinite;
+}
+
+svg[data-wx="snow"]:not(.icon-comic-snow),
+svg[data-wx="snow-light"]:not(.icon-comic-snow-light),
+svg[data-wx="heavy-snow"]:not(.icon-comic-heavy-snow),
+svg[data-wx="sleet"]:not(.icon-comic-sleet) {
+  animation: maSnowSway 2.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .astur-svg-icon,
-  .astur-svg-icon * {
+  .astur-svg-icon *,
+  svg[data-wx],
+  svg[data-wx] * {
     animation: none !important;
   }
 }

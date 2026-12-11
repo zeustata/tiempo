@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303875-iconos-animados';
+const CACHE_NAME = 'meteoasturlode-v303876-iconos-animados-todos';
 const STATIC_ASSETS = [
   './',
   './index.html',

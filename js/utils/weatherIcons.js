@@ -584,45 +584,29 @@ export function renderWeatherIconHtml(weatherInfo, size = 32, theme = 'astur') {
     return `<span class="emoji-weather-icon" style="font-size: ${Math.round(size * 0.85)}px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;">${weatherInfo.icon}</span>`;
   }
 
+  let svgHtml = '';
   if (theme === 'futuroClasico' || theme === 'futuro' || theme === 'tesla') {
-    return getFuturoWeatherSvg(weatherInfo.svgKey, size);
+    svgHtml = getFuturoWeatherSvg(weatherInfo.svgKey, size);
+  } else if (theme === 'pixel') {
+    svgHtml = getPixelWeatherSvg(weatherInfo.svgKey, size);
+  } else if (theme === 'neon') {
+    svgHtml = getNeonWeatherSvg(weatherInfo.svgKey, size);
+  } else if (theme === 'sketch') {
+    svgHtml = getSketchWeatherSvg(weatherInfo.svgKey, size);
+  } else if (theme === 'glass') {
+    svgHtml = getGlassWeatherSvg(weatherInfo.svgKey, size);
+  } else if (theme === 'halloween') {
+    svgHtml = getHalloweenWeatherSvg(weatherInfo.svgKey, size);
+  } else if (theme === 'navidad' || theme === 'papanoel') {
+    svgHtml = getPapaNoelWeatherSvg(weatherInfo.svgKey, size);
+  } else if (theme === 'reyes') {
+    svgHtml = getReyesWeatherSvg(weatherInfo.svgKey, size);
+  } else {
+    // Por defecto para 'astur' o cualquier clave personalizada
+    svgHtml = getAsturWeatherSvg(weatherInfo.svgKey, size);
   }
 
-  if (theme === 'pixel') {
-    return getPixelWeatherSvg(weatherInfo.svgKey, size);
-  }
-
-  if (theme === 'neon') {
-    return getNeonWeatherSvg(weatherInfo.svgKey, size);
-  }
-
-  if (theme === 'sketch') {
-    return getSketchWeatherSvg(weatherInfo.svgKey, size);
-  }
-
-  if (theme === 'glass') {
-    return getGlassWeatherSvg(weatherInfo.svgKey, size);
-  }
-
-  if (theme === 'halloween') {
-    return getHalloweenWeatherSvg(weatherInfo.svgKey, size);
-  }
-
-  if (theme === 'navidad') {
-    return getPapaNoelWeatherSvg(weatherInfo.svgKey, size);
-  }
-
-  if (theme === 'papanoel') {
-    return getPapaNoelWeatherSvg(weatherInfo.svgKey, size);
-  }
-
-  if (theme === 'reyes') {
-    return getReyesWeatherSvg(weatherInfo.svgKey, size);
-  }
-
-
-  // Por defecto para 'astur' o cualquier clave personalizada
-  return getAsturWeatherSvg(weatherInfo.svgKey, size);
+  return svgHtml.replace('<svg ', `<svg data-wx="${weatherInfo.svgKey}" `);
 }
 
 export function getWindDirection(degrees) {

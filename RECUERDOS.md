@@ -2,6 +2,10 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## ✨ Animaciones Meteorológicas Universales en Todos los Packs SVG (`v3.0.38.76`) — 2026-12-11
+- **Armonía integral (Ley 14):** inyectado atributo `data-wx="${weatherInfo.svgKey}"` en `renderWeatherIconHtml()` (`js/utils/weatherIcons.js`) y añadidas reglas CSS universales `svg[data-wx="..."]` en `css/main.css` para que los **9 packs SVG** (*Astur, Glass, Futuro, Neón, Pixel, Sketch, Halloween, Papá Noel y Reyes*) tengan micro-animaciones meteorológicas acordes al estado real, respetando `prefers-reduced-motion`.
+- **Anti-caché silencioso:** `v3.0.38.76`, caché `meteoasturlode-v303876-iconos-animados-todos` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto).
+
 ## ✨ Micro-Animaciones Meteorológicas en Iconos SVG (`v3.0.38.75`) — 2026-12-11
 - **Motivo del cambio (Propuesta Lendo):** Dotar de animación meteorológica real (más allá de la respiración estática) a los iconos SVG del pack por defecto (`astur`) manteniendo 100 % el estilo visual de MeteoAstur Lode.
 - **Implementación (`css/main.css`):** Añadidas micro-animaciones CSS puras (`@keyframes`) sobre las piezas internas de cada icono: rotación lenta de rayos del sol (`22s`), parpadeo suave de estrellas en luna despejada (`2,8s`), vaivén horizontal calmado en nubes/borrina (`3,6s`), caída suave de gotas en orbayu/lluvia/chubascos (`1,5s`), destello eléctrico puntual en tormentas (`3,2s`) y balanceo de copos en nieve (`2,8s`), respetando `prefers-reduced-motion` y con cero cambios en JS.
