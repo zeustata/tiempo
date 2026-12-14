@@ -7722,3 +7722,9 @@ ICONO | ESTADO EN METEOASTUR LODE              | NUBES (cc)  | RAD. DIRECTA (irr
 - **Consenso (`js/services/weatherApi.js`):** ajustado `isEcmwfExplicitRainOvercast` exigiendo precipitación medible (`ePrecip >= 0.1` en lugar de `> 0`) y humedad mínima (`hum >= 82 %`) para evitar que trazas numéricas residuales de ECMWF (`0.03 mm` con AROME en `0.00 mm`, `code 3` y `76 %` de humedad) anulen la escampada cuando deja de llover.
 - **Coherencia visual (`js/utils/weatherIcons.js`):** elevado el umbral de humedad de `isDarkClosedOvercastDrizzle` de `70 %` a `82 %` para no blindar lloviznas fantasma en tardes nubladas secas.
 - **Anti-caché (`sw.js`, `js/app.js`):** actualizada caché a `meteoasturlode-v303874-calibracion-orbayu` y `CURRENT_APP_VERSION = '3.0.38.74'` (auto-prompt silencioso, Ley 13).
+
+
+## Hito v3.0.38.77 (2026-12-14) — Sol Completo de 8 Rayos en «Mayormente Soleado» y Animación Universal en Todos los Packs
+- **Sol simétrico (`js/utils/weatherAsturIcons.js`):** añadido el 8.º rayo diagonal inferior derecho en `icon-comic-mostly-clear` para que al girar 360° con `maSunRaySpin` no quede ningún hueco.
+- **Animación visible en todos los packs (`css/main.css`):** añadido fallback universal `.astur-svg-icon:not([class*="icon-comic-"])` y reforzado `maSunWarmPulse` (`scale(1.09)` + flotación suave `3.2s`) para dar vida a Futuro, Cristal, Neón, Pixel, Dibujo, Halloween, Papá Noel y Reyes Magos.
+- **Anti-caché (`sw.js`):** actualizado `CACHE_NAME` a `meteoasturlode-v303877-sol-8-rayos-packs-vivos`.

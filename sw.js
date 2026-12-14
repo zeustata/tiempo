@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303876-iconos-animados-todos';
+const CACHE_NAME = 'meteoasturlode-v303877-sol-8-rayos-packs-vivos';
 const STATIC_ASSETS = [
   './',
   './index.html',

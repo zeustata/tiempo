@@ -80,6 +80,7 @@ export function getAsturWeatherSvg(iconKey, size = 32) {
             <rect x="5" y="6" width="4.5" height="4.5" rx="2" transform="rotate(45 7.5 8.5)" />
             <rect x="32" y="6" width="4.5" height="4.5" rx="2" transform="rotate(-45 34.5 8.5)" />
             <rect x="5" y="32" width="4.5" height="4.5" rx="2" transform="rotate(-45 7.5 34.5)" />
+            <rect x="32" y="32" width="4.5" height="4.5" rx="2" transform="rotate(45 34.5 34.5)" />
           </g>
           <!-- Cuerpo del Sol grande y feliz -->
           <circle cx="22" cy="22" r="13" fill="#facc15" stroke="#ca8a04" stroke-width="1.8" />

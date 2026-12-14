@@ -2807,13 +2807,17 @@ body:-webkit-full-screen .app-container {
 
 /* Armonía universal (Ley 14): resto de packs SVG (Glass, Futuro, Neón, Pixel, Sketch, Halloween, Papá Noel, Reyes) */
 @keyframes maSunWarmPulse {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 5px rgba(250, 204, 21, 0.35)); }
-  50% { transform: scale(1.04); filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.65)); }
+  0%, 100% { transform: scale(1) translateY(0px); filter: drop-shadow(0 0 5px rgba(250, 204, 21, 0.4)); }
+  50% { transform: scale(1.09) translateY(-2px); filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.78)); }
+}
+
+.astur-svg-icon:not([class*="icon-comic-"]) {
+  animation: maCloudDrift 3.2s ease-in-out infinite;
 }
 
 svg[data-wx="clear-day"]:not(.icon-comic-sun),
 svg[data-wx="mostly-clear-day"]:not(.icon-comic-mostly-clear) {
-  animation: maSunWarmPulse 4s ease-in-out infinite;
+  animation: maSunWarmPulse 3.2s ease-in-out infinite;
 }
 
 svg[data-wx="clear-night"]:not(.icon-comic-moon),
