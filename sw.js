@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303878-radar-live-override';
+const CACHE_NAME = 'meteoasturlode-v303879-radar-badge-live';
 const STATIC_ASSETS = [
   './',
   './index.html',

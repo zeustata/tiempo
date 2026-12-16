@@ -7733,3 +7733,7 @@ ICONO | ESTADO EN METEOASTUR LODE              | NUBES (cc)  | RAD. DIRECTA (irr
 - **Problema detectado en campo (Piedras Blancas):** Open-Meteo devolvía `weather_code: 3` (Nublado) y `0,0 mm` durante un episodio real de lluvia/orbayu costero mientras el radar real (RainViewer) sí mostraba eco azul activo encima.
 - **Solución implementada (`js/app.js`):** añadido `applyLiveRadarRainCorrection(lat, lon, concejoId)` tras `loadWeather()`, leyendo de forma asíncrona y no bloqueante la vecindad `3×3` (`±1 px`, ~1,3 km de radio en zoom 7, Open Data `CORS: *`) del último tile oficial de RainViewer. Si Open-Meteo marca seco (`<= 48`) pero el radar detecta eco real (`alpha >= 120`), corrige automáticamente `weather_code` a `61` (débil), `63` (moderada) o `65` (fuerte) y re-renderiza Vivo.
 - **Anti-caché (Ley 4 + Ley 13 silenciosa):** `CURRENT_APP_VERSION = '3.0.38.78'`, `index.html?v=3.0.38.78` y `sw.js` (`meteoasturlode-v303878-radar-live-override`), sin disparar auto-prompt intrusivo.
+
+## Hito v3.0.38.79 (2026-12-16) — Vinculación de Etiqueta `📡 Radar` al Corrector RainViewer 3×3
+- Conectado `applyLiveRadarRainCorrection()` en `js/app.js` al flag oficial `c.is_radar_rescued = true` para que la pantalla principal muestre siempre la pastilla **`📡 Radar`** cuando el corrector en vivo de RainViewer (`3×3`, ~1,3 km) rescate lluvia real frente a Open-Meteo.
+- Anti-caché actualizado a `v3.0.38.79` (`js/app.js`, `index.html`, `sw.js`).

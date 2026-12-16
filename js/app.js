@@ -52,7 +52,7 @@ const APP_MODULES = [
   { id: 'tourism', icon: '🗺️', title: 'Planes & Ocio', desc: 'Asesor meteorológico inteligente: qué hacer según el cielo en tu comarca', key: '0' }
 ];
 
-export const CURRENT_APP_VERSION = '3.0.38.78';
+export const CURRENT_APP_VERSION = '3.0.38.79';
 // Control inteligente de Auto-Prompt del Changelog (Doctrina de No-Fatiga al Usuario - Feedback Lendo):
 // Solo se incrementa ante cambios visuales grandes, módulos nuevos o novedades perceptibles.
 // En ajustes finos, calibraciones matemáticas y parches internos se mantiene para no fatigar al usuario con modales.
@@ -3569,7 +3569,7 @@ class MeteoAsturiasApp {
           c.weather_code = newCode;
           c.precipitation = Math.max(c.precipitation || 0, estMm);
           c.rain = Math.max(c.rain || 0, estMm);
-          c._radarCorrected = true;
+          c.is_radar_rescued = true;
           console.log(`[MeteoAstur] Radar en vivo detectó lluvia (RGBA ${bestR},${bestG},${bestB},${maxA}) -> weather_code=${newCode}`);
           this.renderAllComponents();
         }
