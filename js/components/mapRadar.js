@@ -3,6 +3,12 @@ import { getWeatherInfo, renderWeatherIconHtml } from '../utils/weatherIcons.js?
 
 let asturiasMap = null;
 let radarTileLayer = null;
+let satelliteTileLayer = null;
+let satelliteFrames = [];
+let showSatelliteClouds = true;
+try {
+  showSatelliteClouds = localStorage.getItem('meteoastur_radar_clouds') !== '0';
+} catch (_) {}
 let baseLayers = {};
 let radarFrames = [];
 let lastRealIndex = 0;
@@ -153,7 +159,7 @@ function addRadarLegend(map) {
   legend.onAdd = function () {
     const div = L.DomUtil.create('div', 'radar-legend-card');
     div.innerHTML = `
-      <div class="legend-title">Intensidad Lluvia</div>
+      <div class="legend-title">Intensidad Lluvia (mm/h)</div>
       <div class="legend-scale">
         <span style="background: #00ecff;"></span>
         <span style="background: #0099ff;"></span>
@@ -163,10 +169,14 @@ function addRadarLegend(map) {
         <span style="background: #ff0000;"></span>
         <span style="background: #cc00ff;"></span>
       </div>
-      <div class="legend-labels">
-        <span>Débil / Orbayu</span>
-        <span>Moderada</span>
-        <span>Torrencial</span>
+      <div class="legend-labels" style="font-size:9px;gap:2px;">
+        <span>0.2</span>
+        <span>0.6</span>
+        <span>1.3</span>
+        <span>3</span>
+        <span>6</span>
+        <span>12</span>
+        <span>24+</span>
       </div>
     `;
     return div;
@@ -207,6 +217,9 @@ async function loadRadarLayers() {
   if (!radarData || !radarData.radar || !radarData.radar.past) return;
 
   radarHost = radarData.host || 'https://tilecache.rainviewer.com';
+  satelliteFrames = (radarData.satellite && Array.isArray(radarData.satellite.infrared))
+    ? radarData.satellite.infrared
+    : [];
   const pastFrames = radarData.radar.past.map(f => ({ ...f, isForecast: false }));
   const nowcastFrames = Array.isArray(radarData.radar.nowcast)
     ? radarData.radar.nowcast.map(f => ({ ...f, isForecast: true }))
@@ -300,6 +313,23 @@ function showRadarFrame(index, host = radarHost) {
   const isForecast = Boolean(frame.isForecast) || index > lastRealIndex;
   const url = `${host}${frame.path}/256/{z}/{x}/{y}/${radarPalette}/1_1.png`;
 
+  // Capa de Satélite Infrarrojo EUMETSAT Meteosat (Nubes reales 24h debajo del radar)
+  if (showSatelliteClouds) {
+    if (!satelliteTileLayer) {
+      satelliteTileLayer = L.tileLayer.wms('https://view.eumetsat.int/geoserver/wms', {
+        layers: 'msg_fes:ir108',
+        format: 'image/png',
+        transparent: true,
+        opacity: 0.46,
+        zIndex: 5,
+        attribution: '&copy; EUMETSAT Meteosat'
+      }).addTo(asturiasMap);
+    }
+  } else if (satelliteTileLayer) {
+    asturiasMap.removeLayer(satelliteTileLayer);
+    satelliteTileLayer = null;
+  }
+
   if (radarTileLayer) {
     asturiasMap.removeLayer(radarTileLayer);
   }
@@ -336,21 +366,34 @@ function showRadarFrame(index, host = radarHost) {
     badgeEl.style.color = isForecast ? '#f472b6' : '#00ecff';
     badgeEl.style.background = isForecast ? 'rgba(217, 70, 239, 0.16)' : 'rgba(0, 236, 255, 0.10)';
   }
+
+  // Sincronizar hora en el HUD de Pantalla Completa estilo Alarma de Lluvia
+  const fsTimeEl = document.getElementById('radar-fs-time');
+  if (fsTimeEl) {
+    fsTimeEl.textContent = isForecast ? `${timeStr} · Prev.` : timeStr;
+  }
 }
 
 export function playRadarAnimation() {
   if (isPlaying) {
     pauseRadarAnimation();
+    syncFsPlayButton();
     return false; // detenido
   }
 
   isPlaying = true;
+  syncFsPlayButton();
   animationTimer = setInterval(() => {
     currentFrameIndex = (currentFrameIndex + 1) % radarFrames.length;
     showRadarFrame(currentFrameIndex, radarHost);
   }, radarSpeed);
 
   return true; // reproduciendo
+}
+
+function syncFsPlayButton() {
+  const b = document.getElementById('radar-fs-play');
+  if (b) b.textContent = isPlaying ? '⏸' : '▶';
 }
 
 export function resetMapCenter() {
@@ -496,26 +539,147 @@ export function locateUserGps() {
 }
 
 /**
- * Conmuta el modo Pantalla Completa en el contenedor del radar (Leyes 11 y 14)
+ * Conmuta el modo Pantalla Completa PRO estilo Alarma de Lluvia (Leyes 11 y 14)
  */
 export function toggleRadarFullscreen() {
-  const radarWrapper = document.querySelector('.radar-wrapper') || document.getElementById('panel-radar');
-  if (!radarWrapper) return;
+  const mapBox = document.getElementById('map-container');
+  if (!mapBox) return;
 
-  const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-  if (!isFs) {
-    if (radarWrapper.requestFullscreen) {
-      radarWrapper.requestFullscreen().catch(err => console.warn('Fullscreen err:', err));
-    } else if (radarWrapper.webkitRequestFullscreen) {
-      radarWrapper.webkitRequestFullscreen();
+  ensureFullscreenHud(mapBox);
+  const entering = !mapBox.classList.contains('radar-pro-fs');
+  if (entering) {
+    mapBox.classList.add('radar-pro-fs');
+    document.body.style.overflow = 'hidden';
+    updateFsStatusPill();
+    syncFsPlayButton();
+    if (mapBox.requestFullscreen) {
+      mapBox.requestFullscreen().catch(() => {});
+    } else if (mapBox.webkitRequestFullscreen) {
+      try { mapBox.webkitRequestFullscreen(); } catch (_) {}
     }
   } else {
-    if (document.exitFullscreen) {
-      document.exitFullscreen().catch(err => console.warn('Exit fullscreen err:', err));
-    } else if (document.webkitExitFullscreen) {
-      document.webkitExitFullscreen();
+    mapBox.classList.remove('radar-pro-fs');
+    document.body.style.overflow = '';
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+      try { document.webkitExitFullscreen(); } catch (_) {}
     }
   }
+  setTimeout(() => { if (asturiasMap) asturiasMap.invalidateSize(); }, 120);
+  setTimeout(() => { if (asturiasMap) asturiasMap.invalidateSize(); }, 400);
+}
+
+function updateFsStatusPill() {
+  const pill = document.getElementById('radar-fs-pill');
+  if (!pill) return;
+  const tempEl = document.querySelector('.current-temp, #current-temp, .temp-value');
+  const tempTxt = tempEl ? tempEl.textContent.trim() : '';
+  const loc = lastFocusedConcejo && lastFocusedConcejo.name ? lastFocusedConcejo.name.split('/')[0].trim() : 'Asturias';
+  pill.innerHTML = `<span class="fs-temp">${tempTxt || '📡'}</span><span class="fs-sep">·</span><span class="fs-loc">${loc}</span>`;
+}
+
+function ensureFullscreenHud(mapBox) {
+  if (!document.getElementById('radar-pro-fs-styles')) {
+    const st = document.createElement('style');
+    st.id = 'radar-pro-fs-styles';
+    st.textContent = `
+      #map-container.radar-pro-fs {
+        position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important;
+        z-index: 99999 !important; border-radius: 0 !important; margin: 0 !important;
+      }
+      #map-container.radar-pro-fs .leaflet-control-layers,
+      #map-container.radar-pro-fs .radar-legend-card,
+      #map-container.radar-pro-fs .leaflet-control-zoom { display: none !important; }
+      .radar-fs-hud { display: none; pointer-events: none; position: absolute; inset: 0; z-index: 1000; font-family: system-ui, -apple-system, sans-serif; }
+      #map-container.radar-pro-fs .radar-fs-hud { display: block; }
+      .radar-fs-pill {
+        pointer-events: auto; position: absolute; top: 16px; left: 16px;
+        background: rgba(8, 13, 24, 0.90); color: #F8FAFC; border: 1.5px solid rgba(56, 189, 248, 0.45);
+        border-radius: 999px; padding: 8px 16px; display: flex; align-items: center; gap: 8px;
+        font-size: 16px; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,.55); backdrop-filter: blur(8px);
+      }
+      .radar-fs-pill .fs-temp { color: #38BDF8; font-size: 19px; }
+      .radar-fs-dock {
+        pointer-events: auto; position: absolute; top: 16px; right: 14px;
+        background: rgba(14, 165, 233, 0.92); border-radius: 26px; padding: 6px;
+        display: flex; flex-direction: column; gap: 6px; box-shadow: 0 10px 28px rgba(0,0,0,.5);
+      }
+      .radar-fs-dock button {
+        width: 42px; height: 42px; border: none; border-radius: 50%; background: transparent;
+        color: #080D18; font-size: 20px; font-weight: 800; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .radar-fs-dock button.off { opacity: 0.45; }
+      .radar-fs-play {
+        pointer-events: auto; position: absolute; right: 16px; bottom: 74px;
+        width: 58px; height: 58px; border-radius: 16px; border: none;
+        background: rgba(14, 165, 233, 0.95); color: #080D18; font-size: 26px; font-weight: 900;
+        box-shadow: 0 10px 28px rgba(0,0,0,.55); cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .radar-fs-bottom {
+        pointer-events: auto; position: absolute; left: 0; right: 0; bottom: 0;
+        background: rgba(6, 10, 18, 0.92); padding: 6px 0 4px 0; backdrop-filter: blur(8px);
+      }
+      .radar-fs-time {
+        text-align: center; color: #F8FAFC; font-size: 20px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 4px;
+      }
+      .radar-fs-scale {
+        display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; font-size: 11px; font-weight: 800; text-align: center;
+      }
+      .radar-fs-scale span { padding: 4px 0; color: #080D18; }
+      .radar-fs-scale span.dk { color: #FFFFFF; }
+    `;
+    document.head.appendChild(st);
+  }
+  if (mapBox.querySelector('.radar-fs-hud')) return;
+
+  const hud = document.createElement('div');
+  hud.className = 'radar-fs-hud';
+  hud.innerHTML = `
+    <div id="radar-fs-pill" class="radar-fs-pill">📡 Asturias</div>
+    <div class="radar-fs-dock">
+      <button id="radar-fs-gps" title="Mi posición GPS">🎯</button>
+      <button id="radar-fs-clouds" title="Nubes EUMETSAT">☁️</button>
+      <button id="radar-fs-center" title="Centrar Asturias">🗺️</button>
+      <button id="radar-fs-close" title="Salir de pantalla completa">✕</button>
+    </div>
+    <button id="radar-fs-play" class="radar-fs-play" title="Play / Pausa">▶</button>
+    <div class="radar-fs-bottom">
+      <div id="radar-fs-time" class="radar-fs-time">--:--</div>
+      <div class="radar-fs-scale">
+        <span style="background:#38BDF8">0.2</span>
+        <span style="background:#0EA5E9">0.6</span>
+        <span style="background:#2563EB" class="dk">1.3</span>
+        <span style="background:#FACC15">3</span>
+        <span style="background:#FB923C">6</span>
+        <span style="background:#EF4444" class="dk">12</span>
+        <span style="background:#B91C1C" class="dk">24</span>
+        <span style="background:#C026D3" class="dk">50+</span>
+      </div>
+    </div>
+  `;
+  mapBox.appendChild(hud);
+  L.DomEvent.disableClickPropagation(hud);
+
+  hud.querySelector('#radar-fs-close').addEventListener('click', () => toggleRadarFullscreen());
+  hud.querySelector('#radar-fs-gps').addEventListener('click', () => locateUserGps());
+  hud.querySelector('#radar-fs-center').addEventListener('click', () => resetMapCenter());
+  hud.querySelector('#radar-fs-play').addEventListener('click', () => playRadarAnimation());
+  const fsClouds = hud.querySelector('#radar-fs-clouds');
+  fsClouds.classList.toggle('off', !showSatelliteClouds);
+  fsClouds.addEventListener('click', () => {
+    showSatelliteClouds = !showSatelliteClouds;
+    try { localStorage.setItem('meteoastur_radar_clouds', showSatelliteClouds ? '1' : '0'); } catch (_) {}
+    fsClouds.classList.toggle('off', !showSatelliteClouds);
+    const mainClouds = document.getElementById('btn-radar-clouds');
+    if (mainClouds) {
+      mainClouds.textContent = showSatelliteClouds ? '☁️ Nubes ON' : '☁️ Nubes OFF';
+      mainClouds.classList.toggle('active', showSatelliteClouds);
+    }
+    showRadarFrame(currentFrameIndex, radarHost);
+  });
 }
 
 /**
@@ -524,7 +688,23 @@ export function toggleRadarFullscreen() {
 function initFullscreenListeners() {
   const onFsChange = () => {
     const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-    const fsBtn = document.getElementById('btn-radar-fullscreen');
+    const cloudsBtn = document.getElementById('btn-radar-clouds');
+  if (cloudsBtn && !cloudsBtn.dataset.bound) {
+    cloudsBtn.dataset.bound = '1';
+    const syncCloudsBtn = () => {
+      cloudsBtn.textContent = showSatelliteClouds ? '☁️ Nubes ON' : '☁️ Nubes OFF';
+      cloudsBtn.classList.toggle('active', showSatelliteClouds);
+    };
+    syncCloudsBtn();
+    cloudsBtn.addEventListener('click', () => {
+      showSatelliteClouds = !showSatelliteClouds;
+      try { localStorage.setItem('meteoastur_radar_clouds', showSatelliteClouds ? '1' : '0'); } catch (_) {}
+      syncCloudsBtn();
+      showRadarFrame(currentFrameIndex, radarHost);
+    });
+  }
+
+  const fsBtn = document.getElementById('btn-radar-fullscreen');
     if (fsBtn) {
       fsBtn.innerHTML = isFs ? '✕ Salir' : '⛶ Pantalla Completa';
       fsBtn.classList.toggle('active', isFs);
@@ -611,6 +791,22 @@ function initRadarSettingsControls() {
   if (gpsBtn && !gpsBtn._bound) {
     gpsBtn._bound = true;
     gpsBtn.addEventListener('click', () => locateUserGps());
+  }
+
+  const cloudsBtn = document.getElementById('btn-radar-clouds');
+  if (cloudsBtn && !cloudsBtn.dataset.bound) {
+    cloudsBtn.dataset.bound = '1';
+    const syncCloudsBtn = () => {
+      cloudsBtn.textContent = showSatelliteClouds ? '☁️ Nubes ON' : '☁️ Nubes OFF';
+      cloudsBtn.classList.toggle('active', showSatelliteClouds);
+    };
+    syncCloudsBtn();
+    cloudsBtn.addEventListener('click', () => {
+      showSatelliteClouds = !showSatelliteClouds;
+      try { localStorage.setItem('meteoastur_radar_clouds', showSatelliteClouds ? '1' : '0'); } catch (_) {}
+      syncCloudsBtn();
+      showRadarFrame(currentFrameIndex, radarHost);
+    });
   }
 
   const fsBtn = document.getElementById('btn-radar-fullscreen');

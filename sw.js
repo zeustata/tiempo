@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303879-radar-badge-live';
+const CACHE_NAME = 'meteoasturlode-v303880-eumetsat-clouds';
 const STATIC_ASSETS = [
   './',
   './index.html',

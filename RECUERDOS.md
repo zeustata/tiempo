@@ -2,6 +2,11 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🛰️ Radar PRO: Nubes EUMETSAT Meteosat + Pantalla Completa HUD (`v3.0.38.80`) — 2026-12-16
+- **Nubes reales 24h (`js/components/mapRadar.js`):** integrada capa WMS abierta oficial de **EUMETSAT Meteosat (`msg_fes:ir108`)** debajo del radar de precipitación de RainViewer (con botón `☁️ Nubes ON / OFF` persistido en `localStorage`).
+- **Pantalla Completa estilo Alarma de Lluvia:** nuevo HUD flotante en `#map-container.radar-pro-fs` con mapa al 100 %, pastilla de estado arriba izquierda, dock vertical de controles arriba derecha, botón grande Play/Pausa y barra inferior de borde a borde con hora en grande y escala continua `mm/h` (`0.2` a `50+`).
+- **Anti-caché (Ley 4):** `v3.0.38.80`, caché `meteoasturlode-v303880-eumetsat-clouds` (`sw.js`, `index.html`, `js/app.js`).
+
 ## ✨ Animaciones Meteorológicas Universales en Todos los Packs SVG (`v3.0.38.76`) — 2026-12-11
 - **Armonía integral (Ley 14):** inyectado atributo `data-wx="${weatherInfo.svgKey}"` en `renderWeatherIconHtml()` (`js/utils/weatherIcons.js`) y añadidas reglas CSS universales `svg[data-wx="..."]` en `css/main.css` para que los **9 packs SVG** (*Astur, Glass, Futuro, Neón, Pixel, Sketch, Halloween, Papá Noel y Reyes*) tengan micro-animaciones meteorológicas acordes al estado real, respetando `prefers-reduced-motion`.
 - **Anti-caché silencioso:** `v3.0.38.76`, caché `meteoasturlode-v303876-iconos-animados-todos` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto).
