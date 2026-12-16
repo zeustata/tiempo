@@ -67,9 +67,13 @@ export function classifyRadarColor(r, g, b, a) {
   if (g >= 140 && r <= 120 && b <= 120) {
     return { level: 'light_rain', label: 'Lluvia débil', isRain: true, isStorm: false, wmoCode: 61, precipEst: 0.2 };
   }
-  // Azul / Cian Universal Blue (10-37 dBZ, desde cian claro hasta azul marino RGB(0,71,104) y RGB(0,98,149)) -> Lluvia débil / Orbayu
-  if ((b >= 80 && r <= 125 && b > g) || (r <= 120 && g >= 140 && b >= 190)) {
-    return { level: 'light_rain', label: 'Lluvia débil / Orbayu', isRain: true, isStorm: false, wmoCode: 61, precipEst: 0.2 };
+  // Azul oscuro intenso Universal Blue (25-37 dBZ, ej. RGB(0,71,104) a RGB(0,130,185)) -> Lluvia moderada real
+  if (b >= 80 && r <= 100 && b > g && g < 135) {
+    return { level: 'moderate_rain', label: 'Lluvia moderada', isRain: true, isStorm: false, wmoCode: 63, precipEst: 2.0 };
+  }
+  // Azul claro / Cian Universal Blue (10-25 dBZ, G >= 135) -> Lluvia débil / Orbayu
+  if ((b >= 80 && r <= 125 && b > g) || (r <= 120 && g >= 135 && b >= 190)) {
+    return { level: 'light_rain', label: 'Lluvia débil / Orbayu', isRain: true, isStorm: false, wmoCode: 61, precipEst: 0.3 };
   }
 
   // Si no encaja estrictamente en ningún color de precipitación del radar Doppler: ES SECO

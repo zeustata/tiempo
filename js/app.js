@@ -52,7 +52,7 @@ const APP_MODULES = [
   { id: 'tourism', icon: '🗺️', title: 'Planes & Ocio', desc: 'Asesor meteorológico inteligente: qué hacer según el cielo en tu comarca', key: '0' }
 ];
 
-export const CURRENT_APP_VERSION = '3.0.38.80';
+export const CURRENT_APP_VERSION = '3.0.38.81';
 // Control inteligente de Auto-Prompt del Changelog (Doctrina de No-Fatiga al Usuario - Feedback Lendo):
 // Solo se incrementa ante cambios visuales grandes, módulos nuevos o novedades perceptibles.
 // En ajustes finos, calibraciones matemáticas y parches internos se mantiene para no fatigar al usuario con modales.
@@ -3515,7 +3515,10 @@ class MeteoAsturiasApp {
   async applyLiveRadarRainCorrection(lat, lon, concejoId) {
     try {
       const cur = this.weatherData?.weather?.current;
-      if (!cur || cur.weather_code > 48) return; // Ya marca lluvia/nieve/tormenta
+      // Actúa si Open-Meteo marca seco (<=48) o si marca llovizna/lluvia débil (51-61) con precipitación >= 0.4mm
+      const isDry = cur && cur.weather_code <= 48;
+      const isLightModelRain = cur && cur.weather_code >= 51 && cur.weather_code <= 61 && ((cur.precipitation || 0) >= 0.4 || (cur.rain || 0) >= 0.4);
+      if (!cur || (!isDry && !isLightModelRain)) return;
 
       const now = Date.now();
       if (!this._rvMetaCache || now - this._rvMetaCache.ts > 5 * 60 * 1000) {
@@ -3562,15 +3565,29 @@ class MeteoAsturiasApp {
 
       if (maxA >= 120 && this.currentConcejo?.id === concejoId && this.weatherData?.weather?.current) {
         const c = this.weatherData.weather.current;
+        const isDarkBlueIntense = maxA >= 180 && bestB >= 80 && bestR <= 100 && bestB > bestG && bestG < 135;
+        const isHeavyEcho = maxA >= 180 && bestR >= 200 && bestG <= 200;
+        const isYellowModEcho = maxA >= 180 && bestG >= 180 && bestB < 180;
+
         if (c.weather_code <= 48) {
           let newCode = 61, estMm = 0.3;
-          if (bestR >= 200 && bestG <= 200) { newCode = 65; estMm = 2.5; }
-          else if (bestG >= 180 && bestB < 180) { newCode = 63; estMm = 1.0; }
+          if (isHeavyEcho) { newCode = 65; estMm = 2.5; }
+          else if (isYellowModEcho || isDarkBlueIntense) { newCode = 63; estMm = 1.5; }
           c.weather_code = newCode;
           c.precipitation = Math.max(c.precipitation || 0, estMm);
           c.rain = Math.max(c.rain || 0, estMm);
           c.is_radar_rescued = true;
           console.log(`[MeteoAstur] Radar en vivo detectó lluvia (RGBA ${bestR},${bestG},${bestB},${maxA}) -> weather_code=${newCode}`);
+          this.renderAllComponents();
+        } else if (c.weather_code >= 51 && c.weather_code <= 61 && ((c.precipitation || 0) >= 0.4 || (c.rain || 0) >= 0.4) && (isDarkBlueIntense || isYellowModEcho || isHeavyEcho)) {
+          // Consenso Modelos + Radar intenso: eleva llovizna/débil a lluvia moderada/fuerte real
+          const newCode = isHeavyEcho ? 65 : 63;
+          const estMm = isHeavyEcho ? 2.5 : 1.8;
+          c.weather_code = newCode;
+          c.precipitation = Math.max(c.precipitation || 0, estMm);
+          c.rain = Math.max(c.rain || 0, estMm);
+          c.is_radar_rescued = true;
+          console.log(`[MeteoAstur] Consenso Modelos+Radar (RGBA ${bestR},${bestG},${bestB},${maxA}) -> weather_code=${newCode}`);
           this.renderAllComponents();
         }
       }

@@ -2,6 +2,11 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🌧️ Consenso Modelos + Radar Intenso en Vivo (`v3.0.38.81`) — 2026-12-16
+- **Calibración azul oscuro Universal Blue (`js/services/radarService.js`):** separado el azul oscuro profundo (`G < 135`, lluvia moderada `2,0 mm`, `wmoCode 63`) del azul claro/cian (`G >= 135`, orbayu/débil `0,3 mm`, `wmoCode 61`).
+- **Consenso Modelos + Radar (`js/app.js`):** `applyLiveRadarRainCorrection` ahora eleva llovizna/lluvia débil (`51–61`) a lluvia moderada (`63`) o fuerte (`65`) únicamente cuando coinciden ambos: los modelos ya marcan precipitación (`>= 0,4 mm`) y el radar confirma eco intenso (`opacidad >= 180` en azul oscuro profundo, amarillo o rojo).
+- **Anti-caché (Ley 4):** `v3.0.38.81`, caché `meteoasturlode-v303881-radar-blue-cal` (`sw.js`, `index.html`, `js/app.js`, `js/components/mapRadar.js`).
+
 ## 🛰️ Radar PRO: Nubes EUMETSAT Meteosat + Pantalla Completa HUD (`v3.0.38.80`) — 2026-12-16
 - **Nubes reales 24h (`js/components/mapRadar.js`):** integrada capa WMS abierta oficial de **EUMETSAT Meteosat (`msg_fes:ir108`)** debajo del radar de precipitación de RainViewer (con botón `☁️ Nubes ON / OFF` persistido en `localStorage`).
 - **Pantalla Completa estilo Alarma de Lluvia:** nuevo HUD flotante en `#map-container.radar-pro-fs` con mapa al 100 %, pastilla de estado arriba izquierda, dock vertical de controles arriba derecha, botón grande Play/Pausa y barra inferior de borde a borde con hora en grande y escala continua `mm/h` (`0.2` a `50+`).
