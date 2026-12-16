@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303877-sol-8-rayos-packs-vivos';
+const CACHE_NAME = 'meteoasturlode-v303878-radar-live-override';
 const STATIC_ASSETS = [
   './',
   './index.html',

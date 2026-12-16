@@ -52,7 +52,7 @@ const APP_MODULES = [
   { id: 'tourism', icon: '🗺️', title: 'Planes & Ocio', desc: 'Asesor meteorológico inteligente: qué hacer según el cielo en tu comarca', key: '0' }
 ];
 
-export const CURRENT_APP_VERSION = '3.0.38.76';
+export const CURRENT_APP_VERSION = '3.0.38.78';
 // Control inteligente de Auto-Prompt del Changelog (Doctrina de No-Fatiga al Usuario - Feedback Lendo):
 // Solo se incrementa ante cambios visuales grandes, módulos nuevos o novedades perceptibles.
 // En ajustes finos, calibraciones matemáticas y parches internos se mantiene para no fatigar al usuario con modales.
@@ -71,7 +71,7 @@ class MeteoAsturiasApp {
         this.nativeAndroidCoords = { lat: nLat, lon: nLon, ts: Date.now() };
         try {
           localStorage.setItem('meteoastur_native_coords', JSON.stringify(this.nativeAndroidCoords));
-        } catch (e) {}
+        } catch (e) { }
         if (!urlConcejo && this.prefs.autoLocation !== false) {
           const closestNative = findClosestConcejo(nLat, nLon);
           if (closestNative) {
@@ -88,7 +88,7 @@ class MeteoAsturiasApp {
         if (savedNative) {
           this.nativeAndroidCoords = JSON.parse(savedNative);
         }
-      } catch (e) {}
+      } catch (e) { }
     }
     this.currentConcejo = (urlConcejo && getConcejoById(urlConcejo)) || getConcejoById(this.prefs.lastConcejo) || CONCEJOS_ASTURIAS[0];
     this.currentModel = getModelById(this.prefs.model) || getDefaultModel();
@@ -124,7 +124,7 @@ class MeteoAsturiasApp {
     this.selectedRadarRainStartHour = 0;
     this.selectedRadarRainEndHour = 24;
     this.isLoadingRadarRain = false;
-    
+
     this.init();
   }
 
@@ -164,7 +164,7 @@ class MeteoAsturiasApp {
 
     this.hourlyViewMode = 'cards';
     window.__meteoasturHourlyViewMode = 'cards';
-    try { localStorage.removeItem('meteoastur_hourly_view'); } catch (e) {}
+    try { localStorage.removeItem('meteoastur_hourly_view'); } catch (e) { }
 
     // Auto-apertura inmediata del modal de Novedades si hay nueva versión (Doctrina Constitucional 13)
     this.setupWelcomeVideoModal();
@@ -431,7 +431,7 @@ class MeteoAsturiasApp {
     modal.setAttribute('aria-hidden', 'false');
     try {
       history.pushState({ modalOpen: true, modalId: modal.id }, '');
-    } catch (e) {}
+    } catch (e) { }
   }
 
   closeModal(modal) {
@@ -441,7 +441,7 @@ class MeteoAsturiasApp {
     if (modal.id === 'changelog-modal') {
       try {
         localStorage.setItem('meteoastur_changelog_seen', CURRENT_CHANGELOG_PROMPT_VERSION);
-      } catch (e) {}
+      } catch (e) { }
       if (this.prefs.autoLocation === null || this.prefs.autoLocation === undefined) {
         setTimeout(() => {
           this.promptAutoLocation();
@@ -451,7 +451,7 @@ class MeteoAsturiasApp {
     if (history.state?.modalOpen) {
       try {
         history.back();
-      } catch (e) {}
+      } catch (e) { }
     }
   }
 
@@ -485,7 +485,7 @@ class MeteoAsturiasApp {
     if (cleanHistory && anyOpen && history.state?.modalOpen) {
       try {
         history.back();
-      } catch (e) {}
+      } catch (e) { }
     }
   }
 
@@ -494,19 +494,19 @@ class MeteoAsturiasApp {
     document.addEventListener('pointerdown', (e) => {
       const targetBtn = e.target.closest('.btn-header, .section-nav-trigger, .model-nav-trigger, .search-trigger-card, .fav-trigger-card, .btn-close, .version-badge-footer, .nav-module-card, .model-module-card, .hourly-card, .daily-card-rich, .fav-modal-remove-btn');
       if (!targetBtn) return;
-      
+
       const rect = targetBtn.getBoundingClientRect();
       const size = Math.max(rect.width, rect.height) * 1.5;
       const x = e.clientX - rect.left - size / 2;
       const y = e.clientY - rect.top - size / 2;
-      
+
       const ripple = document.createElement('span');
       ripple.className = 'touch-ripple';
       ripple.style.width = `${size}px`;
       ripple.style.height = `${size}px`;
       ripple.style.left = `${x}px`;
       ripple.style.top = `${y}px`;
-      
+
       targetBtn.appendChild(ripple);
       setTimeout(() => ripple.remove(), 600);
     });
@@ -522,7 +522,7 @@ class MeteoAsturiasApp {
           if (m.id === 'changelog-modal') {
             try {
               localStorage.setItem('meteoastur_changelog_seen', CURRENT_CHANGELOG_PROMPT_VERSION);
-            } catch (err) {}
+            } catch (err) { }
           }
         }
       });
@@ -860,7 +860,7 @@ class MeteoAsturiasApp {
       if (this.currentEmergencyAlert && this.currentEmergencyAlert.id) {
         try {
           sessionStorage.setItem('meteoastur_emergency_seen_' + this.currentEmergencyAlert.id, 'true');
-        } catch (e) {}
+        } catch (e) { }
       }
       this.hasActiveEmergencyAlert = false;
     };
@@ -976,7 +976,7 @@ class MeteoAsturiasApp {
       let seen = false;
       try {
         seen = sessionStorage.getItem('meteoastur_emergency_seen_' + emergency.id);
-      } catch (e) {}
+      } catch (e) { }
 
       if (!seen) {
         this.showEmergencyModal(emergency);
@@ -1026,7 +1026,7 @@ class MeteoAsturiasApp {
     const markWelcomeSeen = () => {
       try {
         localStorage.setItem('meteoastur_welcome_seen_v16', '1');
-      } catch (e) {}
+      } catch (e) { }
     };
 
     const closeWelcomeModal = () => {
@@ -1034,7 +1034,7 @@ class MeteoAsturiasApp {
         try {
           video.pause();
           video.currentTime = 0;
-        } catch (e) {}
+        } catch (e) { }
       }
       markWelcomeSeen();
       modal.style.display = 'none';
@@ -1047,8 +1047,8 @@ class MeteoAsturiasApp {
         video.removeAttribute('muted');
         video.muted = false;
         video.volume = 1.0;
-        try { video.currentTime = 0; } catch (e) {}
-        video.play().catch(() => {});
+        try { video.currentTime = 0; } catch (e) { }
+        video.play().catch(() => { });
       }
     };
 
@@ -1142,7 +1142,7 @@ class MeteoAsturiasApp {
         // El changelog modal saltará primero; lo encadenamos al cerrarlo para no solapar modales
         return;
       }
-    } catch (e) {}
+    } catch (e) { }
 
     // Si ya vio el changelog o no saltó, mostrar prompt de auto-ubicación tras breve retardo
     setTimeout(() => {
@@ -1224,7 +1224,7 @@ class MeteoAsturiasApp {
     if (gpsLabel) {
       gpsLabel.textContent = isAuto ? 'Auto GPS' : 'GPS';
     }
-    gpsBtn.title = isAuto 
+    gpsBtn.title = isAuto
       ? 'Auto-Ubicación Activa: Detecta tu concejo en Asturias al abrir o reanudar. Toca para forzar GPS ahora.'
       : 'Localizar por GPS (Tecla G)';
   }
@@ -1254,9 +1254,9 @@ class MeteoAsturiasApp {
     const renderResults = (filterText = '') => {
       const normalize = (str) => String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
       const query = normalize(filterText);
-      
-      const matched = CONCEJOS_ASTURIAS.filter(c => 
-        normalize(c.name).includes(query) || 
+
+      const matched = CONCEJOS_ASTURIAS.filter(c =>
+        normalize(c.name).includes(query) ||
         normalize(c.region).includes(query) ||
         normalize(c.badge).includes(query) ||
         normalize(c.id).includes(query)
@@ -1766,7 +1766,7 @@ class MeteoAsturiasApp {
       if (this.updateNavHeaderThemeBadge) this.updateNavHeaderThemeBadge();
     };
 
-    
+
 
 
     const selectTheme = (themeId) => {
@@ -1794,7 +1794,7 @@ class MeteoAsturiasApp {
         } else if (themeId === 'reyes') {
           localStorage.removeItem('meteoastur_reyes_optout_' + now.getFullYear());
         }
-      } catch (e) {}
+      } catch (e) { }
       this.prefs.iconTheme = themeId;
       savePreferences(this.prefs);
       updateActiveThemeCards();
@@ -2678,7 +2678,7 @@ class MeteoAsturiasApp {
             left: chipLeft - (containerWidth / 2) + (chipWidth / 2),
             behavior: 'smooth'
           });
-        } catch (e) {}
+        } catch (e) { }
       }
     });
 
@@ -2728,7 +2728,7 @@ class MeteoAsturiasApp {
             p.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
           });
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     if (targetTab === 'marine') {
@@ -2739,7 +2739,7 @@ class MeteoAsturiasApp {
         if (weeklyTides) weeklyTides.scrollLeft = 0;
         const tideToday = document.getElementById('tide-today-carousel');
         if (tideToday) tideToday.scrollLeft = 0;
-      } catch (e) {}
+      } catch (e) { }
     }
 
     if (targetTab === 'forecast') {
@@ -2747,7 +2747,7 @@ class MeteoAsturiasApp {
       try {
         const forecastCarousel = document.getElementById('forecast-10d-carousel');
         if (forecastCarousel) forecastCarousel.scrollLeft = 0;
-      } catch (e) {}
+      } catch (e) { }
     }
 
     if (targetTab === 'astronomy') {
@@ -2756,7 +2756,7 @@ class MeteoAsturiasApp {
       try {
         const cosmosCarousel = document.getElementById('cosmos-widgets-carousel');
         if (cosmosCarousel) cosmosCarousel.scrollLeft = 0;
-      } catch (e) {}
+      } catch (e) { }
     }
 
     if (targetTab === 'tourism' && this.weatherData && this.currentConcejo) {
@@ -3154,7 +3154,7 @@ class MeteoAsturiasApp {
       lastVibeMs = now;
       try {
         navigator.vibrate(ms);
-      } catch (_) {}
+      } catch (_) { }
     };
 
     // Disparo inmediato en pointerdown (capture: true) para evitar bloqueos por stopPropagation o re-renders
@@ -3203,15 +3203,15 @@ class MeteoAsturiasApp {
     const isFull = !!(document.fullscreenElement || document.webkitFullscreenElement);
     if (!isFull) {
       if (document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen().catch(() => {});
+        document.documentElement.requestFullscreen().catch(() => { });
       } else if (document.documentElement.webkitRequestFullscreen) {
-        document.documentElement.webkitRequestFullscreen().catch(() => {});
+        document.documentElement.webkitRequestFullscreen().catch(() => { });
       }
     } else {
       if (document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
+        document.exitFullscreen().catch(() => { });
       } else if (document.webkitExitFullscreen) {
-        document.webkitExitFullscreen().catch(() => {});
+        document.webkitExitFullscreen().catch(() => { });
       }
     }
   }
@@ -3261,7 +3261,7 @@ class MeteoAsturiasApp {
     if ('vibrate' in navigator) {
       try {
         navigator.vibrate(12);
-      } catch (err) {}
+      } catch (err) { }
     }
   }
 
@@ -3295,7 +3295,7 @@ class MeteoAsturiasApp {
     this.selectedSurfBeachName = null;
     this.selectedMarineBeachName = null; // Auto-resetea para cargar el arenal por defecto de la nueva localidad
     this.prefs.lastConcejo = concejoId;
-    
+
     // Si viene una localidad específica (ej. desde el buscador de pueblos), la fijamos;
     // de lo contrario, comprobamos si el GPS físico del usuario está cerca de alguna sublocalidad de ese concejo
     if (targetLocalidad) {
@@ -3386,7 +3386,7 @@ class MeteoAsturiasApp {
       this.updateGpsButtonDisplay();
       if (closest) {
         this.activeLocalidad = resolveSubLocalidad(closest.id, pos.coords.latitude, pos.coords.longitude);
-        
+
         // Persistir siempre la ubicación exacta en memoria permanente
         this.prefs.lastConcejo = closest.id;
         this.prefs.lastLocalidad = this.activeLocalidad;
@@ -3496,11 +3496,86 @@ class MeteoAsturiasApp {
 
         this.updateLastUpdatedTime(result.timestamp);
         triggerSeismicRefresh(concejo);
+        // Corrector por Radar en Vivo (RainViewer): si Open-Meteo marca seco (<=48) pero el radar detecta eco real encima
+        this.applyLiveRadarRainCorrection(fetchLat, fetchLon, concejoId);
       } else {
         console.error('Error cargando tiempo:', result?.error);
       }
     } catch (err) {
       console.error('Excepción en loadWeather:', err);
+    }
+  }
+
+  /**
+   * Corrector por Radar en Vivo (RainViewer):
+   * Consulta el píxel real (vecindad 5x5 en zoom 7) sobre las coordenadas del concejo actual.
+   * Si Open-Meteo indica estado seco (weather_code <= 48) pero el radar detecta eco real de lluvia,
+   * actualiza weather_code a 61/63/65 para que Vivo muestre lluvia real al instante.
+   */
+  async applyLiveRadarRainCorrection(lat, lon, concejoId) {
+    try {
+      const cur = this.weatherData?.weather?.current;
+      if (!cur || cur.weather_code > 48) return; // Ya marca lluvia/nieve/tormenta
+
+      const now = Date.now();
+      if (!this._rvMetaCache || now - this._rvMetaCache.ts > 5 * 60 * 1000) {
+        const resp = await fetch('https://api.rainviewer.com/public/weather-maps.json');
+        if (!resp.ok) return;
+        const json = await resp.json();
+        const past = json?.radar?.past;
+        if (!json?.host || !Array.isArray(past) || !past.length) return;
+        this._rvMetaCache = { ts: now, host: json.host, path: past[past.length - 1].path };
+      }
+
+      const z = 7;
+      const n = Math.pow(2, z);
+      const xf = ((lon + 180) / 360) * n;
+      const rad = (lat * Math.PI) / 180;
+      const yf = ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * n;
+      const tx = Math.floor(xf), ty = Math.floor(yf);
+      const px = Math.floor((xf - tx) * 256), py = Math.floor((yf - ty) * 256);
+      const tileUrl = `${this._rvMetaCache.host}${this._rvMetaCache.path}/256/${z}/${tx}/${ty}/2/1_1.png`;
+
+      const img = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = tileUrl;
+      });
+
+      const cv = document.createElement('canvas');
+      cv.width = 256; cv.height = 256;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      const x0 = Math.max(0, px - 1), y0 = Math.max(0, py - 1);
+      const w = Math.min(256 - x0, 3), h = Math.min(256 - y0, 3);
+      const data = ctx.getImageData(x0, y0, w, h).data;
+
+      let maxA = 0, bestR = 0, bestG = 0, bestB = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] > maxA) {
+          maxA = data[i + 3];
+          bestR = data[i]; bestG = data[i + 1]; bestB = data[i + 2];
+        }
+      }
+
+      if (maxA >= 120 && this.currentConcejo?.id === concejoId && this.weatherData?.weather?.current) {
+        const c = this.weatherData.weather.current;
+        if (c.weather_code <= 48) {
+          let newCode = 61, estMm = 0.3;
+          if (bestR >= 200 && bestG <= 200) { newCode = 65; estMm = 2.5; }
+          else if (bestG >= 180 && bestB < 180) { newCode = 63; estMm = 1.0; }
+          c.weather_code = newCode;
+          c.precipitation = Math.max(c.precipitation || 0, estMm);
+          c.rain = Math.max(c.rain || 0, estMm);
+          c._radarCorrected = true;
+          console.log(`[MeteoAstur] Radar en vivo detectó lluvia (RGBA ${bestR},${bestG},${bestB},${maxA}) -> weather_code=${newCode}`);
+          this.renderAllComponents();
+        }
+      }
+    } catch (e) {
+      // Silencioso: si RainViewer no responde, se mantiene Open-Meteo sin afectar a la app
     }
   }
 
@@ -4254,7 +4329,7 @@ class MeteoAsturiasApp {
         if (hourlyScroll) hourlyScroll.scrollLeft = 0;
         const heroWidgets = document.getElementById('hero-widgets-carousel');
         if (heroWidgets) heroWidgets.scrollLeft = 0;
-      } catch (e) {}
+      } catch (e) { }
 
       // Si el usuario estaba en Curvas al abrir/reanudar o recargar datos, re-dibujar de inmediato (v3.0.38.47)
       requestAnimationFrame(() => this.syncVisibleHourlyChart());
@@ -4613,7 +4688,7 @@ class MeteoAsturiasApp {
         checkBattery();
         battery.addEventListener('levelchange', checkBattery);
         battery.addEventListener('chargingchange', checkBattery);
-      }).catch(() => {});
+      }).catch(() => { });
     }
 
     function animate(timestamp = 0) {
@@ -4768,7 +4843,7 @@ class MeteoAsturiasApp {
               left: pillLeft - (toolbarWidth / 2) + (pillWidth / 2),
               behavior: 'smooth'
             });
-          } catch (e) {}
+          } catch (e) { }
         }
       });
       dots.forEach((d, i) => {
@@ -5178,7 +5253,7 @@ class MeteoAsturiasApp {
 }
 
 // Iniciar aplicación al cargar el DOM
-MeteoAsturiasApp.prototype.bindCarouselDots = function(carouselId, dotsId, cardSelector) {
+MeteoAsturiasApp.prototype.bindCarouselDots = function (carouselId, dotsId, cardSelector) {
   const carousel = document.getElementById(carouselId);
   const dotsContainer = document.getElementById(dotsId);
   if (!carousel || !dotsContainer || carousel.dataset.dotsBound === '1') return;

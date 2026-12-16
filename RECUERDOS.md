@@ -7728,3 +7728,8 @@ ICONO | ESTADO EN METEOASTUR LODE              | NUBES (cc)  | RAD. DIRECTA (irr
 - **Sol simétrico (`js/utils/weatherAsturIcons.js`):** añadido el 8.º rayo diagonal inferior derecho en `icon-comic-mostly-clear` para que al girar 360° con `maSunRaySpin` no quede ningún hueco.
 - **Animación visible en todos los packs (`css/main.css`):** añadido fallback universal `.astur-svg-icon:not([class*="icon-comic-"])` y reforzado `maSunWarmPulse` (`scale(1.09)` + flotación suave `3.2s`) para dar vida a Futuro, Cristal, Neón, Pixel, Dibujo, Halloween, Papá Noel y Reyes Magos.
 - **Anti-caché (`sw.js`):** actualizado `CACHE_NAME` a `meteoasturlode-v303877-sol-8-rayos-packs-vivos`.
+
+## Hito v3.0.38.78 (2026-12-16) — Corrector de Lluvia por Radar en Vivo (RainViewer 3×3)
+- **Problema detectado en campo (Piedras Blancas):** Open-Meteo devolvía `weather_code: 3` (Nublado) y `0,0 mm` durante un episodio real de lluvia/orbayu costero mientras el radar real (RainViewer) sí mostraba eco azul activo encima.
+- **Solución implementada (`js/app.js`):** añadido `applyLiveRadarRainCorrection(lat, lon, concejoId)` tras `loadWeather()`, leyendo de forma asíncrona y no bloqueante la vecindad `3×3` (`±1 px`, ~1,3 km de radio en zoom 7, Open Data `CORS: *`) del último tile oficial de RainViewer. Si Open-Meteo marca seco (`<= 48`) pero el radar detecta eco real (`alpha >= 120`), corrige automáticamente `weather_code` a `61` (débil), `63` (moderada) o `65` (fuerte) y re-renderiza Vivo.
+- **Anti-caché (Ley 4 + Ley 13 silenciosa):** `CURRENT_APP_VERSION = '3.0.38.78'`, `index.html?v=3.0.38.78` y `sw.js` (`meteoasturlode-v303878-radar-live-override`), sin disparar auto-prompt intrusivo.
