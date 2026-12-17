@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303881-radar-blue-cal';
+const CACHE_NAME = 'meteoasturlode-v303882-radar-anti-beige';
 const STATIC_ASSETS = [
   './',
   './index.html',

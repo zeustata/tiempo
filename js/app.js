@@ -1,6 +1,6 @@
 import { CONCEJOS_ASTURIAS, getConcejoById, findClosestConcejo, resolveSubLocalidad, SUB_LOCALIDADES } from './config/concejos.js?v=3.0.25.18';
 import { fetchWeatherData, WEATHER_MODELS, getModelById, getDefaultModel } from './services/weatherApi.js?v=3.0.38.70';
-import { fetchLiveRadarEcho } from './services/radarService.js?v=3.0.38.60';
+import { fetchLiveRadarEcho } from './services/radarService.js?v=3.0.38.82';
 import { getPreferences, savePreferences, toggleFavorite, isFavorite, getCachedWeather, saveCachedWeather } from './utils/storage.js?v=3.0.23.63';
 import { renderCurrentWeather } from './components/currentCard.js?v=3.0.38.57';
 import { renderMarineCard, scrollTideChartToNow } from './components/marineCard.js?v=3.0.25.10';
@@ -52,7 +52,7 @@ const APP_MODULES = [
   { id: 'tourism', icon: '🗺️', title: 'Planes & Ocio', desc: 'Asesor meteorológico inteligente: qué hacer según el cielo en tu comarca', key: '0' }
 ];
 
-export const CURRENT_APP_VERSION = '3.0.38.81';
+export const CURRENT_APP_VERSION = '3.0.38.82';
 // Control inteligente de Auto-Prompt del Changelog (Doctrina de No-Fatiga al Usuario - Feedback Lendo):
 // Solo se incrementa ante cambios visuales grandes, módulos nuevos o novedades perceptibles.
 // En ajustes finos, calibraciones matemáticas y parches internos se mantiene para no fatigar al usuario con modales.
@@ -3508,9 +3508,8 @@ class MeteoAsturiasApp {
 
   /**
    * Corrector por Radar en Vivo (RainViewer):
-   * Consulta el píxel real (vecindad 5x5 en zoom 7) sobre las coordenadas del concejo actual.
-   * Si Open-Meteo indica estado seco (weather_code <= 48) pero el radar detecta eco real de lluvia,
-   * actualiza weather_code a 61/63/65 para que Vivo muestre lluvia real al instante.
+   * Delega en fetchLiveRadarEcho() (radarService.js: píxel central exacto en 2/0_0.png,
+   * opacidad >= 180 y filtro anti-beige/gris) para evitar falsos ecos por máscara nubosa.
    */
   async applyLiveRadarRainCorrection(lat, lon, concejoId) {
     try {
@@ -3520,76 +3519,36 @@ class MeteoAsturiasApp {
       const isLightModelRain = cur && cur.weather_code >= 51 && cur.weather_code <= 61 && ((cur.precipitation || 0) >= 0.4 || (cur.rain || 0) >= 0.4);
       if (!cur || (!isDry && !isLightModelRain)) return;
 
-      const now = Date.now();
-      if (!this._rvMetaCache || now - this._rvMetaCache.ts > 5 * 60 * 1000) {
-        const resp = await fetch('https://api.rainviewer.com/public/weather-maps.json');
-        if (!resp.ok) return;
-        const json = await resp.json();
-        const past = json?.radar?.past;
-        if (!json?.host || !Array.isArray(past) || !past.length) return;
-        this._rvMetaCache = { ts: now, host: json.host, path: past[past.length - 1].path };
-      }
+      const radarResult = await fetchLiveRadarEcho(lat, lon);
+      if (!radarResult || !radarResult.hasEcho || !radarResult.echo?.isRain) return;
+      if (this.currentConcejo?.id !== concejoId || !this.weatherData?.weather?.current) return;
 
-      const z = 7;
-      const n = Math.pow(2, z);
-      const xf = ((lon + 180) / 360) * n;
-      const rad = (lat * Math.PI) / 180;
-      const yf = ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * n;
-      const tx = Math.floor(xf), ty = Math.floor(yf);
-      const px = Math.floor((xf - tx) * 256), py = Math.floor((yf - ty) * 256);
-      const tileUrl = `${this._rvMetaCache.host}${this._rvMetaCache.path}/256/${z}/${tx}/${ty}/2/1_1.png`;
+      const c = this.weatherData.weather.current;
+      const echo = radarResult.echo;
+      const isHeavyEcho = echo.level === 'heavy_rain' || echo.level === 'storm' || echo.level === 'extreme_storm';
+      const isModEcho = echo.level === 'moderate_rain';
 
-      const img = await new Promise((resolve, reject) => {
-        const im = new Image();
-        im.crossOrigin = 'anonymous';
-        im.onload = () => resolve(im);
-        im.onerror = reject;
-        im.src = tileUrl;
-      });
-
-      const cv = document.createElement('canvas');
-      cv.width = 256; cv.height = 256;
-      const ctx = cv.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(img, 0, 0);
-      const x0 = Math.max(0, px - 1), y0 = Math.max(0, py - 1);
-      const w = Math.min(256 - x0, 3), h = Math.min(256 - y0, 3);
-      const data = ctx.getImageData(x0, y0, w, h).data;
-
-      let maxA = 0, bestR = 0, bestG = 0, bestB = 0;
-      for (let i = 0; i < data.length; i += 4) {
-        if (data[i + 3] > maxA) {
-          maxA = data[i + 3];
-          bestR = data[i]; bestG = data[i + 1]; bestB = data[i + 2];
-        }
-      }
-
-      if (maxA >= 120 && this.currentConcejo?.id === concejoId && this.weatherData?.weather?.current) {
-        const c = this.weatherData.weather.current;
-        const isDarkBlueIntense = maxA >= 180 && bestB >= 80 && bestR <= 100 && bestB > bestG && bestG < 135;
-        const isHeavyEcho = maxA >= 180 && bestR >= 200 && bestG <= 200;
-        const isYellowModEcho = maxA >= 180 && bestG >= 180 && bestB < 180;
-
-        if (c.weather_code <= 48) {
-          let newCode = 61, estMm = 0.3;
-          if (isHeavyEcho) { newCode = 65; estMm = 2.5; }
-          else if (isYellowModEcho || isDarkBlueIntense) { newCode = 63; estMm = 1.5; }
-          c.weather_code = newCode;
-          c.precipitation = Math.max(c.precipitation || 0, estMm);
-          c.rain = Math.max(c.rain || 0, estMm);
-          c.is_radar_rescued = true;
-          console.log(`[MeteoAstur] Radar en vivo detectó lluvia (RGBA ${bestR},${bestG},${bestB},${maxA}) -> weather_code=${newCode}`);
-          this.renderAllComponents();
-        } else if (c.weather_code >= 51 && c.weather_code <= 61 && ((c.precipitation || 0) >= 0.4 || (c.rain || 0) >= 0.4) && (isDarkBlueIntense || isYellowModEcho || isHeavyEcho)) {
-          // Consenso Modelos + Radar intenso: eleva llovizna/débil a lluvia moderada/fuerte real
-          const newCode = isHeavyEcho ? 65 : 63;
-          const estMm = isHeavyEcho ? 2.5 : 1.8;
-          c.weather_code = newCode;
-          c.precipitation = Math.max(c.precipitation || 0, estMm);
-          c.rain = Math.max(c.rain || 0, estMm);
-          c.is_radar_rescued = true;
-          console.log(`[MeteoAstur] Consenso Modelos+Radar (RGBA ${bestR},${bestG},${bestB},${maxA}) -> weather_code=${newCode}`);
-          this.renderAllComponents();
-        }
+      if (c.weather_code <= 48) {
+        let newCode = echo.wmoCode || 61;
+        let estMm = echo.precipEst || 0.3;
+        if (isHeavyEcho) { newCode = echo.isStorm ? 95 : 65; estMm = Math.max(estMm, 2.5); }
+        else if (isModEcho) { newCode = 63; estMm = Math.max(estMm, 1.5); }
+        c.weather_code = newCode;
+        c.precipitation = Math.max(c.precipitation || 0, estMm);
+        c.rain = Math.max(c.rain || 0, estMm);
+        c.is_radar_rescued = true;
+        console.log(`[MeteoAstur] Radar en vivo detectó lluvia (${echo.level}, ${echo.label}) -> weather_code=${newCode}`);
+        this.renderAllComponents();
+      } else if (c.weather_code >= 51 && c.weather_code <= 61 && ((c.precipitation || 0) >= 0.4 || (c.rain || 0) >= 0.4) && (isModEcho || isHeavyEcho)) {
+        // Consenso Modelos + Radar intenso: eleva llovizna/débil a lluvia moderada/fuerte real
+        const newCode = isHeavyEcho ? (echo.isStorm ? 95 : 65) : 63;
+        const estMm = isHeavyEcho ? 2.5 : 1.8;
+        c.weather_code = newCode;
+        c.precipitation = Math.max(c.precipitation || 0, estMm);
+        c.rain = Math.max(c.rain || 0, estMm);
+        c.is_radar_rescued = true;
+        console.log(`[MeteoAstur] Consenso Modelos+Radar (${echo.level}, ${echo.label}) -> weather_code=${newCode}`);
+        this.renderAllComponents();
       }
     } catch (e) {
       // Silencioso: si RainViewer no responde, se mantiene Open-Meteo sin afectar a la app

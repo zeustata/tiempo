@@ -2,6 +2,11 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🛡️ Fix Falsa Lluvia por Máscara Beige de RainViewer (`v3.0.38.82`) — 2026-12-17
+- **Motivo del cambio (Banco de Ventana Lendo en vivo, 17:40, Piedras Blancas):** Con cielo seco, la tesela de RainViewer devolvía máscara nubosa/virga beige (`RGBA 214,200,143,170` en centro `2/0_0.png` y `222,208,151,190` en 3×3 `2/1_1.png`). `applyLiveRadarRainCorrection()` en `js/app.js` tenía su propio filtro laxo (`maxA >= 120` y `isYellowModEcho = bestG >= 180 && bestB < 180`) sin filtro cromático, convirtiendo el beige en falsa lluvia moderada (`weather_code 63`).
+- **Implementación (`js/app.js`):** Unificado `applyLiveRadarRainCorrection()` para delegar directamente en `fetchLiveRadarEcho(lat, lon)` (`js/services/radarService.js`), aplicando siempre píxel central exacto en `2/0_0.png`, opacidad `>= 180`, filtro anti-beige/gris (`maxC - minC >= 65`) y clasificación exacta de colores.
+- **Anti-caché silencioso (Leyes 4 y 13):** `v3.0.38.82`, caché `meteoasturlode-v303882-radar-anti-beige` (`sw.js`, `index.html`, `js/app.js`).
+
 ## 🌧️ Consenso Modelos + Radar Intenso en Vivo (`v3.0.38.81`) — 2026-12-16
 - **Calibración azul oscuro Universal Blue (`js/services/radarService.js`):** separado el azul oscuro profundo (`G < 135`, lluvia moderada `2,0 mm`, `wmoCode 63`) del azul claro/cian (`G >= 135`, orbayu/débil `0,3 mm`, `wmoCode 61`).
 - **Consenso Modelos + Radar (`js/app.js`):** `applyLiveRadarRainCorrection` ahora eleva llovizna/lluvia débil (`51–61`) a lluvia moderada (`63`) o fuerte (`65`) únicamente cuando coinciden ambos: los modelos ya marcan precipitación (`>= 0,4 mm`) y el radar confirma eco intenso (`opacidad >= 180` en azul oscuro profundo, amarillo o rojo).
