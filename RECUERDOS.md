@@ -6,6 +6,7 @@ Este documento contiene la memoria permanente del proyecto, sus acuerdos de desa
 - **Motivo del cambio (Banco de Ventana Lendo en vivo, 14:15, Piedras Blancas):** Con cielo nublado cerrado, AROME marcaba `code 3` / `100 %` nubes pero `DNI 274,2 W/m²`, y ECMWF marcaba `93 %` nubes y `DNI 72,4 W/m²`. Al evaluar el candado `isUnanimousOvercastLowDni` (`v3.0.38.70`) solo `_arome_dni < 150`, se abría la Rama C de EUMETSAT `msg_fes:clm` y rebajaba erróneamente a *Sol y nubes (`code 2`)*.
 - **Implementación quirúrgica (`js/services/weatherApi.js`):** Guardado `_ecmwf_dni` junto a `_arome_dni` en `applyCantabricoConsensus`, y actualizado el candado diurno unánime de Rama C para usar `Math.min(_arome_dni, _ecmwf_dni) < 150` cuando ambos modelos coinciden en `>= 80 %` de nubes, preservando `code 3` (*Nublado*).
 - **Anti-caché silencioso (Leyes 4 y 13):** `v3.0.38.83`, caché `meteoasturlode-v303883-rama-c-min-dni` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto).
+- **📌 Pendiente para Widget Android (`v17`):** La `v16` (`3.0.38.76`, `MeteoAstur_v3.0.38.76_bundle16.aab`, 2026-12-13) ya está subida a Google Play. Para la próxima `v17` en `MeteoWeatherEngine.java`, portar este candado diurno dual (`Math.min(aromeDni, ecmwfDni) < 150` cuando ambos modelos marcan `>= 80 %` nubes) y revisar alineación radar (`v3.0.38.81`–`v3.0.38.82`).
 
 ## 📌 Radar Tecnológico: Nod (Agente Open-Source de n8n) — 2026-12-17
 - **Referencia:** Vídeo `@alejavirivera` (`video_20261217_175756_jFZPQQ.mp4`, buzón Telegram) sobre **Nod** (Apache 2.0, *Research Preview* de n8n).
@@ -52,7 +53,7 @@ Este documento contiene la memoria permanente del proyecto, sus acuerdos de desa
 - **Anti-caché silencioso:** `v3.0.38.72`, caché `meteoasturlode-v303872-bienvenida-lodemotion` (`CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto, Ley 13).
 
 ## 📱 Widget Android `v16` (`3.0.38.71`) en Prueba Física APK — 2026-12-09
-- **Estado:** ⏳ **Pendiente de generar y subir el `.aab` oficial `v16` a Google Play Store** tras las pruebas físicas de Lendo en su móvil con la APK firmada `MeteoAstur_v3.0.38.71_TEST16.apk` (`6,49 MB`, enviada al buzón de Telegram).
+- **Estado:** ✅ **Compilada y subida a Google Play como `v16` (`3.0.38.76`, `MeteoAstur_v3.0.38.76_bundle16.aab`, 2026-12-13).** (Próxima versión nativa: `v17`).
 - **Cambios aplicados en `C:\Users\NUC\Downloads\IA\MeteoAstur_Android_Widget`:**
   1. **Fix congelación en `🔄 Actualizando...`:** añadido `goAsync()` (`PendingResult` con `finish()` en `finally`) en los 6 `AppWidgetProvider`, seguro anti-bloqueo visual `restoreLastValidDateState()` en `MeteoWeatherEngine.java` (restaura fecha e icono si falla la red o hay timeout), sustitución de `AlarmManager` por **`WorkManager` periódico cada 30 min** (`MeteoWidgetWorker.java` con `NetworkType.CONNECTED` y `androidx.work:work-runtime:2.9.1`) y eliminación del doble disparo en `onReceive()` para `ACTION_APPWIDGET_UPDATE`.
   2. **Alineación meteorológica con la Web (`MeteoWeatherEngine.java`):** portados `v3.0.38.64` (Rama C prudente anti-cirros: si cobertura modelada `>= 75 %`, techo en `code 2`) y `v3.0.38.70` (candado diurno unánime: si AROME y ECMWF `>= 80 %` y `DNI < 150 W/m²`, bloquea Rama C para mantener `code 3` Nublado).
