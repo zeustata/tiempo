@@ -2,6 +2,15 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## ☁️ Candado Diurno Unánime Dual (AROME + ECMWF DNI) en Rama C (`v3.0.38.83`) — 2026-12-18
+- **Motivo del cambio (Banco de Ventana Lendo en vivo, 14:15, Piedras Blancas):** Con cielo nublado cerrado, AROME marcaba `code 3` / `100 %` nubes pero `DNI 274,2 W/m²`, y ECMWF marcaba `93 %` nubes y `DNI 72,4 W/m²`. Al evaluar el candado `isUnanimousOvercastLowDni` (`v3.0.38.70`) solo `_arome_dni < 150`, se abría la Rama C de EUMETSAT `msg_fes:clm` y rebajaba erróneamente a *Sol y nubes (`code 2`)*.
+- **Implementación quirúrgica (`js/services/weatherApi.js`):** Guardado `_ecmwf_dni` junto a `_arome_dni` en `applyCantabricoConsensus`, y actualizado el candado diurno unánime de Rama C para usar `Math.min(_arome_dni, _ecmwf_dni) < 150` cuando ambos modelos coinciden en `>= 80 %` de nubes, preservando `code 3` (*Nublado*).
+- **Anti-caché silencioso (Leyes 4 y 13):** `v3.0.38.83`, caché `meteoasturlode-v303883-rama-c-min-dni` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto).
+
+## 📌 Radar Tecnológico: Nod (Agente Open-Source de n8n) — 2026-12-17
+- **Referencia:** Vídeo `@alejavirivera` (`video_20261217_175756_jFZPQQ.mp4`, buzón Telegram) sobre **Nod** (Apache 2.0, *Research Preview* de n8n).
+- **Decisión:** Descartado instalar ahora (muy verde, orientado inicialmente a Mac y el LLM sigue costando API/GPU). **Vigilar en unos meses** por su capacidad de compilar tareas repetitivas en workflows fijos de n8n (sin gasto de tokens). Regla de seguridad: no introducir nunca contraseñas ni tarjetas reales en su baúl.
+
 ## 🛡️ Fix Falsa Lluvia por Máscara Beige de RainViewer (`v3.0.38.82`) — 2026-12-17
 - **Motivo del cambio (Banco de Ventana Lendo en vivo, 17:40, Piedras Blancas):** Con cielo seco, la tesela de RainViewer devolvía máscara nubosa/virga beige (`RGBA 214,200,143,170` en centro `2/0_0.png` y `222,208,151,190` en 3×3 `2/1_1.png`). `applyLiveRadarRainCorrection()` en `js/app.js` tenía su propio filtro laxo (`maxA >= 120` y `isYellowModEcho = bestG >= 180 && bestB < 180`) sin filtro cromático, convirtiendo el beige en falsa lluvia moderada (`weather_code 63`).
 - **Implementación (`js/app.js`):** Unificado `applyLiveRadarRainCorrection()` para delegar directamente en `fetchLiveRadarEcho(lat, lon)` (`js/services/radarService.js`), aplicando siempre píxel central exacto en `2/0_0.png`, opacidad `>= 180`, filtro anti-beige/gris (`maxC - minC >= 65`) y clasificación exacta de colores.

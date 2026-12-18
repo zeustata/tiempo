@@ -298,6 +298,7 @@ function applyCantabricoConsensus(weather, consensus, radarEcho = null, satCloud
     weather.current._arome_cloud = rawCloud;
     weather.current._ecmwf_cloud = ecmwfCloud;
     weather.current._arome_dni = rawDirectIrr;
+    weather.current._ecmwf_dni = eDirectIrr;
     const hum = Math.max(
       rawHum,
       consensus.current.relative_humidity_2m != null ? parseFloat(consensus.current.relative_humidity_2m) : 0
@@ -899,17 +900,18 @@ export function applySatelliteCloudShield(weather, satCloud, radarEcho = null, a
   // Rama C (v3.0.38.60 / v3.0.38.62 / v3.0.38.64 / v3.0.38.70): Anti-Falso Nublado prudente cuando EUMETSAT certifica cielo limpio.
   // Solo actúa sobre código 3 (Nublado sin lluvia ni niebla), sin eco radar y con candado nocturno de niebla baja
   // usando la humedad de alta resolución de AROME (_arome_humidity) para mantener consenso 100 % con el Widget Android.
-  // Candado diurno unánime (v3.0.38.70): si ambos modelos (AROME y ECMWF) coinciden en cielo cerrado (>= 80 %)
-  // y la radiación directa de AROME es baja (< 150 W/m²), se respeta el código 3 (Nublado) frente a fallos de la máscara binaria clm.
+  // Candado diurno unánime (v3.0.38.70 / v3.0.38.83): si ambos modelos (AROME y ECMWF) coinciden en cielo cerrado (>= 80 %)
+  // y al menos uno de los dos marca radiación directa baja (< 150 W/m²), se respeta el código 3 (Nublado) frente a fallos de la máscara binaria clm.
   if (satPct !== null && centerPct !== null && !hasWeakEcho && cur.weather_code === 3 && centerPct === 0 && satPct <= 25) {
     const curHumidity = cur._arome_humidity != null
       ? parseFloat(cur._arome_humidity)
       : (cur.relative_humidity_2m != null ? parseFloat(cur.relative_humidity_2m) : 0);
     const isNocturnalFogRisk = cur.is_day === 0 && curHumidity >= 90;
+    const minModelDni = Math.min(cur._arome_dni ?? 999, cur._ecmwf_dni ?? 999);
     const isUnanimousOvercastLowDni = cur.is_day === 1
       && (cur._arome_cloud ?? cur.cloud_cover ?? 0) >= 80
       && (cur._ecmwf_cloud ?? cur.cloud_cover ?? 0) >= 80
-      && (cur._arome_dni ?? 999) < 150;
+      && minModelDni < 150;
     if (!isNocturnalFogRisk && !isUnanimousOvercastLowDni) {
       const modelsHeavyCover = (cur.cloud_cover ?? 100) >= 75;
       if (satPct <= 10 && !modelsHeavyCover) {
