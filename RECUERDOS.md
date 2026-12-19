@@ -2,6 +2,11 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🌐 Repositorio Raíz Digital Asset Links (`zeustata.github.io`) — 2026-12-19
+- **Ubicación local fija:** Reubicado desde `C:\Users\NUC\Downloads\zeustata.github.io` a `C:\Users\NUC\Downloads\IA\zeustata.github.io` (dentro del Mapa Fijo de Proyectos y respaldado automáticamente por `sincronizar_boveda_drive.py` y `RESTAURAR_TODO_ZEUSTATA.bat`).
+- **Contenido crítico (Ley 7):** `.well-known/assetlinks.json` (huellas SHA-256 de `com.zeustata.meteoasturlode`), `.nojekyll` e `index.html`. Remoto: `https://github.com/zeustata/zeustata.github.io.git`.
+- **Limpieza de `Downloads` y Bóveda Drive (`sincronizar_boveda_drive.py`):** Eliminados archivos duplicados/obsoletos de `C:\Users\NUC\Downloads\` (0 archivos sueltos en raíz) y actualizado `sincronizar_boveda_drive.py` para construir el ZIP maestro en `%TEMP%` y borrar el temporal al terminar tras copiar a `G:\Anigravity\` y subir a Google Drive.
+
 ## 📱 Blindaje Móvil 360px del Modal de Alerta Roja (`v3.0.38.84`) — 2026-12-19
 - **Motivo del cambio (Comparativa real Tablet vs Móvil de Lendo con Alerta Roja costera activa):** En tablet el modal `#emergency-alert-modal` se veía perfecto, pero en móvil (`360px`) `.emergency-modal-card` heredaba `padding: 24px` de `.modal-card` sumado a `padding: 20px` de `.modal-overlay`, `width: 90%` y los rellenos interiores (`188px` perdidos en márgenes), creando efecto "tubo estrecho", rompiendo la pastilla `AVISO ROJO • RIESGO EXTREMO` en 3 líneas junto a la `✕`, partiendo el botón inferior en 3 líneas y pegándose/cortándose contra la barra superior del teléfono.
 - **Implementación (`css/components.css`):** Añadido bloque responsivo `@media (max-width: 520px)` preservando intacto el diseño de tablet/escritorio: `padding: 0` en `.emergency-modal-card`, `width: 100%`, `max-height: calc(100dvh - 28px)` con `display: flex; flex-direction: column`, `safe-area-inset` en `.emergency-modal-overlay`, pastilla de cabecera en 1 línea (`white-space: nowrap`) separada de la `✕`, tipografía proporcionada a móvil, scrollbar fino (`5px`) y botón inferior compacto en 1 sola línea.
