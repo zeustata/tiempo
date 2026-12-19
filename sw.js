@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303883-rama-c-min-dni';
+const CACHE_NAME = 'meteoasturlode-v303884-emergency-modal-mobile';
 const STATIC_ASSETS = [
   './',
   './index.html',
