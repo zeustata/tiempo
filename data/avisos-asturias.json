@@ -1,17 +1,97 @@
 {
-  "updatedAt": "2026-11-14T05:29:33.444Z",
+  "updatedAt": "2026-12-19T10:52:11.745Z",
   "zones": {
     "633301": {
       "name": "Litoral occidental asturiano",
       "alerts": [
         {
-          "id": "2.49.0.0.724.0.ES.261113102808.633301COCO151465688",
+          "id": "2.49.0.0.724.0.ES.261218104209.633301COCO191790529",
+          "type": "coastal",
+          "level": "orange",
+          "onset": "2026-12-19T09:00:00+01:00",
+          "expires": "2026-12-19T17:59:59+01:00",
+          "headline": "Aviso de costeros de nivel naranja. Costa - Litoral occidental asturiano",
+          "description": "Mar adentro, viento del oeste o suroeste de 62 a 74 km/h (fuerza 8). Mar combinada del noroeste de 5 a 6 m aumentando a 6 a 8 m.",
+          "instruction": "Esté preparado. Tome precauciones y manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños graves a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261218225208.633301COCO211234328",
           "type": "coastal",
           "level": "yellow",
-          "onset": "2026-11-15T06:00:00+01:00",
-          "expires": "2026-11-15T14:59:59+01:00",
+          "onset": "2026-12-21T06:00:00+01:00",
+          "expires": "2026-12-21T12:59:59+01:00",
           "headline": "Aviso de costeros de nivel amarillo. Costa - Litoral occidental asturiano",
-          "description": "Viento del Oeste o Suroeste de 50 a 61 km/h (fuerza 7).",
+          "description": "Mar combinada del noroeste de 4 a 5 m.",
+          "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261218225208.633301COCO210534328",
+          "type": "coastal",
+          "level": "orange",
+          "onset": "2026-12-21T00:00:00+01:00",
+          "expires": "2026-12-21T05:59:59+01:00",
+          "headline": "Aviso de costeros de nivel naranja. Costa - Litoral occidental asturiano",
+          "description": "Mar combinada del noroeste de 5 a 6 m.",
+          "instruction": "Esté preparado. Tome precauciones y manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños graves a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261219080012.633301VIRM191767212",
+          "type": "wind",
+          "level": "yellow",
+          "onset": "2026-12-19T08:00:00+01:00",
+          "expires": "2026-12-19T17:59:59+01:00",
+          "headline": "Aviso de vientos de nivel amarillo. Litoral occidental asturiano",
+          "description": "Rachas máximas: 100 km/h. Viento de componente oeste.",
+          "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261219100308.633301VIRM200574588",
+          "type": "wind",
+          "level": "orange",
+          "onset": "2026-12-19T18:00:00+01:00",
+          "expires": "2026-12-20T05:59:59+01:00",
+          "headline": "Aviso de vientos de nivel naranja. Litoral occidental asturiano",
+          "description": "Rachas máximas: 110 km/h. Viento de componente oeste.",
+          "instruction": "Esté preparado. Tome precauciones y manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños graves a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261219100308.633301COCO202374588",
+          "type": "coastal",
+          "level": "orange",
+          "onset": "2026-12-20T16:00:00+01:00",
+          "expires": "2026-12-20T23:59:59+01:00",
+          "headline": "Aviso de costeros de nivel naranja. Costa - Litoral occidental asturiano",
+          "description": "Mar combinada del noroeste de 6 a 8 m. Además, viento del noroeste de 50 a 61 km/h (fuerza 7).",
+          "instruction": "Esté preparado. Tome precauciones y manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños graves a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261219100308.633301PRP2201774588",
+          "type": "rain",
+          "level": "yellow",
+          "onset": "2026-12-20T00:00:00+01:00",
+          "expires": "2026-12-20T17:59:59+01:00",
+          "headline": "Aviso de lluvias de nivel amarillo. Litoral occidental asturiano",
+          "description": "Precipitación acumulada en 12 horas: 40 mm. En cotas altas estas precipitaciones podrán ser en forma de nieve.",
+          "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261219100308.633301COCO201574588",
+          "type": "coastal",
+          "level": "red",
+          "onset": "2026-12-19T18:00:00+01:00",
+          "expires": "2026-12-20T15:59:59+01:00",
+          "headline": "Aviso de costeros de nivel rojo. Costa - Litoral occidental asturiano",
+          "description": "Mar combinada del noroeste de 8 a 12 m. Además, viento del oeste o suroeste de 62 a 74 km/h (fuerza 8), puntualmente viento del oeste de 75 a 88 km/h (fuerza 9) mar adentro. Potencia del oleaje muy alta, puede alcanzar los 900 a 1000 kW/m.",
+          "instruction": "Tome medidas preventivas y actúe según las indicaciones de las autoridades. Manténgase informado de la predicción meteorológica más actualizada. No viaje salvo que sea estrictamente necesario. Se pueden producir daños muy graves o catastróficos a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261219102009.633301VIRM201175609",
+          "type": "wind",
+          "level": "yellow",
+          "onset": "2026-12-20T06:00:00+01:00",
+          "expires": "2026-12-20T11:59:59+01:00",
+          "headline": "Aviso de vientos de nivel amarillo. Litoral occidental asturiano",
+          "description": "Rachas máximas: 90 km/h. Viento de componente oeste.",
           "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
         }
       ]
@@ -20,20 +100,111 @@
       "name": "Litoral oriental asturiano",
       "alerts": [
         {
-          "id": "2.49.0.0.724.0.ES.261113102808.633302COCO151465688",
+          "id": "2.49.0.0.724.0.ES.261218104209.633302COCO191790529",
+          "type": "coastal",
+          "level": "orange",
+          "onset": "2026-12-19T09:00:00+01:00",
+          "expires": "2026-12-19T17:59:59+01:00",
+          "headline": "Aviso de costeros de nivel naranja. Costa - Litoral oriental asturiano",
+          "description": "Mar adentro, viento del oeste o suroeste de 62 a 74 km/h (fuerza 8). Mar combinada del noroeste de 5 a 6 m aumentando a 6 a 8 m.",
+          "instruction": "Esté preparado. Tome precauciones y manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños graves a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261218225208.633302COCO210534328",
+          "type": "coastal",
+          "level": "orange",
+          "onset": "2026-12-21T00:00:00+01:00",
+          "expires": "2026-12-21T05:59:59+01:00",
+          "headline": "Aviso de costeros de nivel naranja. Costa - Litoral oriental asturiano",
+          "description": "Mar combinada del noroeste de 5 a 6 m.",
+          "instruction": "Esté preparado. Tome precauciones y manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños graves a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261218225208.633302COCO211234328",
           "type": "coastal",
           "level": "yellow",
-          "onset": "2026-11-15T09:00:00+01:00",
-          "expires": "2026-11-15T14:59:59+01:00",
+          "onset": "2026-12-21T06:00:00+01:00",
+          "expires": "2026-12-21T12:59:59+01:00",
           "headline": "Aviso de costeros de nivel amarillo. Costa - Litoral oriental asturiano",
-          "description": "Viento del Oeste de 50 a 61 km/h (fuerza 7), ocasionalmente de 62 a 74 km/h (fuerza 8).",
+          "description": "Mar combinada del noroeste de 4 a 5 m.",
+          "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261219080012.633302VIRM191767212",
+          "type": "wind",
+          "level": "yellow",
+          "onset": "2026-12-19T12:00:00+01:00",
+          "expires": "2026-12-19T17:59:59+01:00",
+          "headline": "Aviso de vientos de nivel amarillo. Litoral oriental asturiano",
+          "description": "Rachas máximas: 100 km/h. Viento de componente oeste.",
+          "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261219100308.633302PRP2202374588",
+          "type": "rain",
+          "level": "yellow",
+          "onset": "2026-12-20T00:00:00+01:00",
+          "expires": "2026-12-20T23:59:59+01:00",
+          "headline": "Aviso de lluvias de nivel amarillo. Litoral oriental asturiano",
+          "description": "Precipitación acumulada en 12 horas: 40 mm. En cotas altas, una parte caerá en forma de nieve.",
+          "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261219100308.633302COCO201574588",
+          "type": "coastal",
+          "level": "red",
+          "onset": "2026-12-19T18:00:00+01:00",
+          "expires": "2026-12-20T15:59:59+01:00",
+          "headline": "Aviso de costeros de nivel rojo. Costa - Litoral oriental asturiano",
+          "description": "Mar combinada del noroeste de 8 a 12 m. Además, viento del oeste o suroeste de 62 a 74 km/h (fuerza 8), puntualmente viento del oeste de 75 a 88 km/h (fuerza 9) mar adentro. Potencia del oleaje muy alta, puede alcanzar los 900 a 1000 kW/m.",
+          "instruction": "Tome medidas preventivas y actúe según las indicaciones de las autoridades. Manténgase informado de la predicción meteorológica más actualizada. No viaje salvo que sea estrictamente necesario. Se pueden producir daños muy graves o catastróficos a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261219100308.633302COCO202374588",
+          "type": "coastal",
+          "level": "orange",
+          "onset": "2026-12-20T16:00:00+01:00",
+          "expires": "2026-12-20T23:59:59+01:00",
+          "headline": "Aviso de costeros de nivel naranja. Costa - Litoral oriental asturiano",
+          "description": "Mar combinada del noroeste de 6 a 8 m. Además, viento del noroeste de 50 a 61 km/h (fuerza 7).",
+          "instruction": "Esté preparado. Tome precauciones y manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños graves a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261219100308.633302VIRM200574588",
+          "type": "wind",
+          "level": "orange",
+          "onset": "2026-12-19T18:00:00+01:00",
+          "expires": "2026-12-20T05:59:59+01:00",
+          "headline": "Aviso de vientos de nivel naranja. Litoral oriental asturiano",
+          "description": "Rachas máximas: 110 km/h. Viento de componente oeste.",
+          "instruction": "Esté preparado. Tome precauciones y manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños graves a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261219102009.633302VIRM201175609",
+          "type": "wind",
+          "level": "yellow",
+          "onset": "2026-12-20T06:00:00+01:00",
+          "expires": "2026-12-20T11:59:59+01:00",
+          "headline": "Aviso de vientos de nivel amarillo. Litoral oriental asturiano",
+          "description": "Rachas máximas: 90 km/h. Viento de componente oeste.",
           "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
         }
       ]
     },
     "633303": {
       "name": "Suroccidental asturiana",
-      "alerts": []
+      "alerts": [
+        {
+          "id": "2.49.0.0.724.0.ES.261219100308.633303PRP2201774588",
+          "type": "rain",
+          "level": "yellow",
+          "onset": "2026-12-20T00:00:00+01:00",
+          "expires": "2026-12-20T17:59:59+01:00",
+          "headline": "Aviso de lluvias de nivel amarillo. Suroccidental asturiana",
+          "description": "Precipitación acumulada en 12 horas: 40 mm. En cotas altas estas precipitaciones podrán ser en forma de nieve.",
+          "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        }
+      ]
     },
     "633304": {
       "name": "Central y Valles mineros",
@@ -41,7 +212,28 @@
     },
     "633305": {
       "name": "Cordillera y Picos de Europa",
-      "alerts": []
+      "alerts": [
+        {
+          "id": "2.49.0.0.724.0.ES.261219100308.633305PRP2202374588",
+          "type": "rain",
+          "level": "yellow",
+          "onset": "2026-12-20T00:00:00+01:00",
+          "expires": "2026-12-20T23:59:59+01:00",
+          "headline": "Aviso de lluvias de nivel amarillo. Cordillera y Picos de Europa",
+          "description": "Precipitación acumulada en 12 horas: 40 mm. En cotas altas, una parte caerá en forma de nieve.",
+          "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.261219100308.633305NENV202374588",
+          "type": "snow",
+          "level": "yellow",
+          "onset": "2026-12-20T00:00:00+01:00",
+          "expires": "2026-12-20T23:59:59+01:00",
+          "headline": "Aviso de nevadas de nivel amarillo. Cordillera y Picos de Europa",
+          "description": "Acumulación de nieve en 24 horas: 15 cm. Acumulaciones mayores de 15 cm por encima de 1200 metros.",
+          "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        }
+      ]
     }
   }
 }
