@@ -1,4 +1,4 @@
-import { fetchLiveRadarEcho, fetchLiveSatelliteCloudCover } from './radarService.js?v=3.0.38.60';
+import { fetchLiveRadarEcho, fetchLiveSatelliteCloudCover } from './radarService.js?v=3.0.38.85';
 
 /**
  * Catálogo Oficial de Modelos Meteorológicos de Alta Resolución

@@ -2,6 +2,15 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🧹 Saneamiento de Caché, Módulos ES y Consola Limpia (`v3.0.38.85`) — 2026-12-20
+- **Motivo del cambio (Chequeo general en vivo `360×800`):** Detectado `css/components.css?v=3.0.38.58` rezagado en `index.html`, importaciones ES duplicadas con `?v=` desalineados (destacando `radarService.js` en `weatherApi.js` y `weatherIcons.js` en 8 módulos), bloqueo de `navigator.vibrate()` en el arranque antes de interacción táctil y aviso `Blocked aria-hidden` al cerrar modales.
+- **Implementación quirúrgica:**
+  1. Actualizado `css/components.css?v=3.0.38.85` y `js/app.js?v=3.0.38.85` en `index.html`.
+  2. Unificadas las importaciones `?v=3.0.38.85` de `radarService.js`, `weatherIcons.js`, `marineCard.js`, `tides.js`, `seismicDetector.js`, `festivosData.js` y `weatherPixelIcons.js` en `js/` (bajando de 146 a 117 peticiones en arranque).
+  3. Blindado `triggerHaptic()` en `js/app.js` con `navigator.userActivation.hasBeenActive` (0 errores en consola al arrancar) y añadido `document.activeElement.blur()` en `closeModal()` antes de `aria-hidden="true"` (0 avisos de foco al cerrar modales).
+- **Verificación estricta (`360×800`, Ley 11):** 59/59 JS sin errores de sintaxis, 64/64 recursos en `sw.js`, 0 errores en consola y 117/117 peticiones HTTP `200`/`304`.
+- **Anti-caché silencioso (Leyes 4 y 13):** `v3.0.38.85`, caché `meteoasturlode-v303885-audit-cleanup` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto).
+
 ## 🌐 Repositorio Raíz Digital Asset Links (`zeustata.github.io`) — 2026-12-19
 - **Ubicación local fija:** Reubicado desde `C:\Users\NUC\Downloads\zeustata.github.io` a `C:\Users\NUC\Downloads\IA\zeustata.github.io` (dentro del Mapa Fijo de Proyectos y respaldado automáticamente por `sincronizar_boveda_drive.py` y `RESTAURAR_TODO_ZEUSTATA.bat`).
 - **Contenido crítico (Ley 7):** `.well-known/assetlinks.json` (huellas SHA-256 de `com.zeustata.meteoasturlode`), `.nojekyll` e `index.html`. Remoto: `https://github.com/zeustata/zeustata.github.io.git`.

@@ -6,7 +6,7 @@
  * utilizando la Web Speech API nativa (100% en cliente, 0 KB librerías, 0 coste de servidor).
  */
 
-import { getWeatherInfo } from './weatherIcons.js?v=1.1.59';
+import { getWeatherInfo } from './weatherIcons.js?v=3.0.38.85';
 
 let isSpeakingActive = false;
 let currentUtterance = null;

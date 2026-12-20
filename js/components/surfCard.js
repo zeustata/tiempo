@@ -1,5 +1,5 @@
-import { getWindDirection } from '../utils/weatherIcons.js?v=3.0.25.1';
-import { getRealtimeTideStatus } from '../utils/tides.js?v=1.0.81-tides-calib';
+import { getWindDirection } from '../utils/weatherIcons.js?v=3.0.38.85';
+import { getRealtimeTideStatus } from '../utils/tides.js?v=3.0.38.85';
 import { 
   PLAYAS_POR_CONCEJO, 
   getNearestCoastalReference, 
@@ -7,7 +7,7 @@ import {
   getBeachSpecificWindCondition,
   getSeaWaterTemperature,
   getDouglasScale
-} from './marineCard.js?v=3.0.25.1';
+} from './marineCard.js?v=3.0.38.85';
 
 /**
  * Recomienda el grosor de neopreno según la temperatura del agua

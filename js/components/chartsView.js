@@ -1,4 +1,4 @@
-import { getWeatherInfo, getWindDirection, renderWeatherIconHtml } from '../utils/weatherIcons.js?v=3.0.23.56';
+import { getWeatherInfo, getWindDirection, renderWeatherIconHtml } from '../utils/weatherIcons.js?v=3.0.38.85';
 
 /**
  * 📈 METEOROLOGÍA GRÁFICA (Suite Multivariable de Observatorio Horario)

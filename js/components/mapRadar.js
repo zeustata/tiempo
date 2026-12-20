@@ -1,5 +1,5 @@
-import { fetchRainViewerRadar } from '../services/radarService.js?v=3.0.38.81';
-import { getWeatherInfo, renderWeatherIconHtml } from '../utils/weatherIcons.js?v=3.0.38.29';
+import { fetchRainViewerRadar } from '../services/radarService.js?v=3.0.38.85';
+import { getWeatherInfo, renderWeatherIconHtml } from '../utils/weatherIcons.js?v=3.0.38.85';
 
 let asturiasMap = null;
 let radarTileLayer = null;

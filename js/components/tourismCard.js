@@ -7,7 +7,7 @@
  */
 
 import { getRecommendedPlans, getTourismPlanExplanation } from '../utils/tourismData.js?v=3.0.38.56';
-import { getWeatherInfo, renderWeatherIconHtml } from '../utils/weatherIcons.js?v=3.0.38.51';
+import { getWeatherInfo, renderWeatherIconHtml } from '../utils/weatherIcons.js?v=3.0.38.85';
 import { getMarketsForDay, getUpcomingFolixas, fetchAgendaWeatherBatch } from '../utils/eventsAgendaData.js?v=3.0.38.55';
 
 export function renderTourismCard(weatherData, concejo, selectedPlanId = null, selectedDay = null) {

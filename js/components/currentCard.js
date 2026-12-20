@@ -1,4 +1,4 @@
-import { getWeatherInfo, renderWeatherIconHtml, getWindDirection, getUVDescription, getAQIDescription } from '../utils/weatherIcons.js?v=3.0.32';
+import { getWeatherInfo, renderWeatherIconHtml, getWindDirection, getUVDescription, getAQIDescription } from '../utils/weatherIcons.js?v=3.0.38.85';
 import { getAemetAlertStatus, renderAemetAlertCard } from '../utils/weatherAlerts.js?v=3.0.38.38';
 import { renderHourlyForecastBlock } from './forecastView.js?v=3.0.38.57';
 import { detectFoehnEffect, renderFoehnBanner } from '../utils/foehnDetector.js?v=3.0.23.43';
@@ -9,11 +9,11 @@ import { detectBorrinaEffect, renderBorrinaBanner } from '../utils/borrinaDetect
 import { detectMarFondoEffect, renderMarFondoBanner } from '../utils/marFondoDetector.js?v=3.0.38.37';
 import { detectThunderstormEffect, renderThunderstormBanner } from '../utils/thunderstormDetector.js?v=3.0.3';
 import { detectRoadWindStatus, renderRoadWindBanner, renderRoadWindSensorPill } from '../utils/roadWindDetector.js?v=3.0.38.37';
-import { getSeismicStatus, renderSeismicBanner } from '../utils/seismicDetector.js?v=3.0.3';
+import { getSeismicStatus, renderSeismicBanner } from '../utils/seismicDetector.js?v=3.0.38.85';
 import { calculateLaundryDrying, renderLaundryCard } from '../utils/laundryAdvisor.js?v=2.2.12';
 import { getClimatologyContext, renderClimatologyStrip } from '../utils/climatologyData.js?v=3.0.25.22';
 import { calculateUmbrellaStatus, renderUmbrellaCard } from '../utils/umbrellaAdvisor.js?v=3.0.38.32';
-import { checkConcejoFolixa } from '../utils/festivosData.js?v=1.1.85';
+import { checkConcejoFolixa } from '../utils/festivosData.js?v=3.0.38.85';
 
 /**
  * Formatea el título del concejo con jerarquía bilingüe (Castellano principal, Asturianu en oro asturiano)

@@ -1,5 +1,5 @@
 import { getAsturWeatherSvg } from './weatherAsturIcons.js?v=3.0.38.51';
-import { getPixelWeatherSvg } from './weatherPixelIcons.js?v=2.1.5';
+import { getPixelWeatherSvg } from './weatherPixelIcons.js?v=3.0.38.85';
 import { getNeonWeatherSvg } from './weatherNeonIcons.js?v=3.0.38.51';
 import { getSketchWeatherSvg } from './weatherSketchIcons.js?v=3.0.38.51';
 import { getGlassWeatherSvg } from './weatherGlassIcons.js?v=3.0.38.51';
