@@ -5,6 +5,14 @@ node_modules/
 .env
 .env.local
 *.local
+keystore.properties
+*.jks
+*.keystore
+*.pem
+*.key
+*.vault
+AGENTS.md
+.agents/AGENTS.md
 
 # OS generated files
 .DS_Store

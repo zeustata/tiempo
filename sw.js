@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303885-audit-cleanup';
+const CACHE_NAME = 'meteoasturlode-v303886-sec-hardening';
 const STATIC_ASSETS = [
   './',
   './index.html',

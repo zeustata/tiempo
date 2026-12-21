@@ -2,6 +2,17 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🛡️ Blindaje de Ciberseguridad (2026-12-21 · Local verificado)
+- **`AGENTS.md` retirado de Git público** (`git rm --cached AGENTS.md` + añadido a `.gitignore`, copia local intacta).
+- **Web (`index.html` + `sw.js`):** Añadida cabecera `Content-Security-Policy`, hash SRI SHA-384 verificado en `chart.js@4.4.1`, y caché actualizada (`meteoasturlode-v303886-sec-hardening`).
+- **Workflow (`.github/workflows/fetch_aemet.yml`):** Actualizadas acciones `actions/checkout@v4` y `actions/setup-node@v4`.
+- **Widget Android (`MeteoAstur_Android_Widget`):** Extraídas contraseñas de firma a `keystore.properties` (ignorado en `.gitignore`), `allowBackup="false"` y `usesCleartextTraffic="false"`.
+
+## 💡 Hoja de Ruta / Mejoras Pendientes Valoradas — 2026-12-20
+- **1. Alineación Widget Android (`v17`) con Web (`v3.0.38.83`):** Portar a `MeteoWeatherEngine.java` el candado diurno dual (AROME + ECMWF DNI) y el filtro anti-beige + azul oscuro del radar (`v3.0.38.81`–`.82`) para que Web y Widget coincidan al 100 %.
+- **2. Píldora instantánea «¿Orbayu ahora o abre en 30–60 min?» en tarjeta Hero:** Resumen compacto en 1 línea (blindado para 360px) cruzando radar/nowcast y modelos para resolver en 1 segundo la duda típica asturiana.
+- **3. Adelgazar el arranque PWA (lazy-loading):** Revisar las 117 peticiones del arranque inicial para diferir módulos o recursos secundarios bajo demanda y acelerar la carga en móvil.
+
 ## 🧹 Saneamiento de Caché, Módulos ES y Consola Limpia (`v3.0.38.85`) — 2026-12-20
 - **Motivo del cambio (Chequeo general en vivo `360×800`):** Detectado `css/components.css?v=3.0.38.58` rezagado en `index.html`, importaciones ES duplicadas con `?v=` desalineados (destacando `radarService.js` en `weatherApi.js` y `weatherIcons.js` en 8 módulos), bloqueo de `navigator.vibrate()` en el arranque antes de interacción táctil y aviso `Blocked aria-hidden` al cerrar modales.
 - **Implementación quirúrgica:**
