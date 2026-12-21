@@ -127,8 +127,8 @@ function getDaypartWeather(hourly, dayDateStr, startHour, endHour, fallbackCode,
       dominantCode = stormCode;
     } else {
       // Gradación hidrometeorológica estricta según intensidad de lluvia:
-      // Bastinazu (>= 2.5 mm en una hora o tramo con >= 3.5 mm) -> Lluvia fuerte
-      if (maxPrecipPerHour >= 2.5 || precipSum >= 3.5) {
+      // Bastinazu (>= 4.5 mm en una hora o tramo con >= 6.5 mm) -> Lluvia fuerte
+      if (maxPrecipPerHour >= 4.5 || precipSum >= 6.5) {
         dominantCode = 65; // Lluvia fuerte / Bastinazu (5 gotas densas)
       } else if (maxPrecipPerHour >= 0.5 || precipSum >= 0.8) {
         dominantCode = 63; // Lluvia moderada (3 gotas)

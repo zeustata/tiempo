@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303886-api-timeouts';
+const CACHE_NAME = 'meteoasturlode-v303887-bastinazu-cal';
 const STATIC_ASSETS = [
   './',
   './index.html',

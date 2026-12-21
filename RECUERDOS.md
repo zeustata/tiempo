@@ -2,6 +2,11 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🌧️ Calibración Umbral «Bastinazu» (`v3.0.38.87`) — 2026-12-21
+- **Motivo (Banco de Ventana Lendo):** `2,5 mm/h` (o `3,5 mm` en tramo) disparaba *Bastinazu* (`code 65`) demasiado pronto para el estándar real asturiano.
+- **Implementación (`js/components/forecastView.js`):** Subido el umbral de *Bastinazu* a **`maxPrecipPerHour >= 4.5 mm/h` o `precipSum >= 6.5 mm` en tramo**, dejando `3,1 mm/h` como *Lluvia moderada (`code 63`)*.
+- **Anti-caché silencioso (Leyes 4 y 13):** `v3.0.38.87`, caché `meteoasturlode-v303887-bastinazu-cal` (`sw.js`, `index.html`, `js/app.js`; `CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto).
+
 ## ⚡ Blindaje Anti-Cuelgue en 4G (`v3.0.38.86`) — 2026-12-21
 - **Motivo:** En `weatherApi.js`, `Promise.all` esperaba sin límite de tiempo a las 6 peticiones externas (`weather`, `aqi`, `marine`, `consensus`, `aemetAlerts`, `snowReport`), pudiendo bloquear la portada si un servicio secundario tardaba en responder.
 - **Implementación quirúrgica (`js/services/weatherApi.js`):** Añadido `fetchWithTimeout()` con `AbortController` compatible con iOS/Android antiguos (`9 s` modelo principal, `5,5 s` consenso ECMWF, `5 s` marino, `4,5 s` calidad del aire/polen, `4 s` avisos AEMET y parte de nieve), sin modificar ni una sola fórmula meteorológica ni el diseño visual.
