@@ -13,10 +13,18 @@ Este documento contiene la memoria permanente del proyecto, sus acuerdos de desa
 - **Workflow (`.github/workflows/fetch_aemet.yml`):** Actualizadas acciones `actions/checkout@v4` y `actions/setup-node@v4`.
 - **Widget Android (`MeteoAstur_Android_Widget`):** Extraídas contraseñas de firma a `keystore.properties` (ignorado en `.gitignore`), `allowBackup="false"` y `usesCleartextTraffic="false"`.
 
-## 💡 Hoja de Ruta / Mejoras Pendientes Valoradas — 2026-12-20
-- **1. Alineación Widget Android (`v17`) con Web (`v3.0.38.83`):** Portar a `MeteoWeatherEngine.java` el candado diurno dual (AROME + ECMWF DNI) y el filtro anti-beige + azul oscuro del radar (`v3.0.38.81`–`.82`) para que Web y Widget coincidan al 100 %.
-- **2. Píldora instantánea «¿Orbayu ahora o abre en 30–60 min?» en tarjeta Hero:** Resumen compacto en 1 línea (blindado para 360px) cruzando radar/nowcast y modelos para resolver en 1 segundo la duda típica asturiana.
-- **3. Adelgazar el arranque PWA (lazy-loading):** Revisar las 117 peticiones del arranque inicial para diferir módulos o recursos secundarios bajo demanda y acelerar la carga en móvil.
+## 💡 Hoja de Ruta Estratégica Asturias / Mejoras Pendientes — 2026-12-21
+*Acordado con Lendo ir poco a poco, sin prisas y sin tocar la fórmula meteorológica principal que ya está ganando en Asturias:*
+- **1. Alineación Widget Android (`v17`) con Web (`v3.0.38.86`):** Portar a `MeteoWeatherEngine.java` el candado diurno dual (AROME + ECMWF DNI `v3.0.38.83`) y el filtro anti-beige + azul oscuro del radar (`v3.0.38.81`–`.82`) para que Web y Widget coincidan al 100 %.
+- **2. Datos físicos reales de Asturias (100 % Open Data oficial vía GitHub Actions, sin riesgo para el algoritmo principal):**
+  - **Boya real de Gijón (código 1117, Puertos del Estado):** altura real de ola, período y temperatura real del agua del Cantábrico.
+  - **Puertos de montaña y nieve en vivo (DGT NAP DATEX II + AEMET Montaña/Nivología):** cadenas, restricciones y cierres reales en Pajares (`N-630`), Huerna (`AP-66`), San Isidro (`AS-112`), Leitariegos (`AS-15`), Tarna (`AS-117`), etc., con aviso orientativo (Ley 16).
+  - **Estaciones físicas de AEMET OpenData en Asturias** (contraste real con sensores) y **semáforo silencioso de crecidas de ríos (SAIH · Confederación Hidrográfica del Cantábrico)** solo visible en aviso (Nalón, Sella, Narcea, Caudal, Piloña).
+- **3. Crecimiento y visibilidad en Asturias (`LodeMotion` + `LodeVoice`):**
+  - Preparar 1 vídeo vertical corto (25–30 s) en un día de temporal, galerna o nieve real enseñando MeteoAstur Lode en acción (gratis, sin anuncios, hecha en Asturias) para redes locales y grupos de WhatsApp.
+  - Potenciar el boca a boca con las tarjetas para compartir (`shareCardGenerator.js`) con pie discreto hacia Google Play, y acercamiento orgánico a comunidades asturianas (surf, montaña, ciclismo, pesca, campo, servicios de calle).
+  - Filosofía sostenible a largo plazo: **cero anuncios invasivos siempre**; valorar en el futuro extras opcionales Pro/Colaborador en Google Play o colaboraciones locales con atribución.
+- **4. Pendientes técnicas secundarias (solo si se ven necesarias):** Píldora instantánea `15 min` en Hero (cuando esté bien calibrada con el consenso cantábrico) y lazy-loading de pestañas en `js/app.js`.
 
 ## 🧹 Saneamiento de Caché, Módulos ES y Consola Limpia (`v3.0.38.85`) — 2026-12-20
 - **Motivo del cambio (Chequeo general en vivo `360×800`):** Detectado `css/components.css?v=3.0.38.58` rezagado en `index.html`, importaciones ES duplicadas con `?v=` desalineados (destacando `radarService.js` en `weatherApi.js` y `weatherIcons.js` en 8 módulos), bloqueo de `navigator.vibrate()` en el arranque antes de interacción táctil y aviso `Blocked aria-hidden` al cerrar modales.
