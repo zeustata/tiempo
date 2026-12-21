@@ -112,6 +112,19 @@ export function getDefaultModel() {
 }
 
 /**
+ * Envoltorio fetch() con AbortController (compatible con iOS/Android antiguos)
+ * para garantizar que ningún servicio secundario lento congele la carga principal.
+ */
+function fetchWithTimeout(url, options = {}, timeoutMs = 5000) {
+  if (typeof AbortController === 'undefined') {
+    return fetch(url, options);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
+/**
  * Servicio de datos meteorológicos, marinos y de calidad del aire con Open-Meteo
  */
 export async function fetchWeatherData(lat, lon, isCoast = false, modelParam = '', altitude = 0) {
@@ -120,12 +133,12 @@ export async function fetchWeatherData(lat, lon, isCoast = false, modelParam = '
     const modelQuery = modelParam ? `&models=${encodeURIComponent(modelParam)}` : '';
     const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,showers,snowfall,weather_code,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,direct_normal_irradiance,uv_index,shortwave_radiation&minutely_15=precipitation,weather_code&forecast_minutely_15=12&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation_probability,precipitation,rain,snowfall,snow_depth,weather_code,pressure_msl,surface_pressure,cloud_cover,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day,freezing_level_height,direct_normal_irradiance,shortwave_radiation,cape&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,uv_index_max,precipitation_sum,rain_sum,showers_sum,snowfall_sum,precipitation_hours,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant&timezone=Europe%2FMadrid&forecast_days=10${modelQuery}`;
 
-    const weatherPromise = fetch(weatherUrl)
+    const weatherPromise = fetchWithTimeout(weatherUrl, {}, 9000)
       .catch(async (fetchErr) => {
         if (modelQuery) {
-          console.warn(`[MeteoAstur] Fallo de red en modelo ${modelParam} (${fetchErr.message}), aplicando fallback a best_match`);
+          console.warn(`[MeteoAstur] Fallo de red/timeout en modelo ${modelParam} (${fetchErr.message}), aplicando fallback a best_match`);
           const fallbackUrl = weatherUrl.replace(modelQuery, '');
-          return fetch(fallbackUrl);
+          return fetchWithTimeout(fallbackUrl, {}, 8000);
         }
         throw fetchErr;
       })
@@ -134,7 +147,7 @@ export async function fetchWeatherData(lat, lon, isCoast = false, modelParam = '
           if (modelQuery) {
             console.warn(`[MeteoAstur] Modelo ${modelParam} saturado (${r.status}), aplicando fallback automático a best_match`);
             const fallbackUrl = weatherUrl.replace(modelQuery, '');
-            const r2 = await fetch(fallbackUrl);
+            const r2 = await fetchWithTimeout(fallbackUrl, {}, 8000);
             if (r2.ok) return r2.json();
           }
           throw new Error('Error al consultar datos meteorológicos (' + r.status + ')');
@@ -142,48 +155,48 @@ export async function fetchWeatherData(lat, lon, isCoast = false, modelParam = '
         return r.json();
       });
 
-    // 2. Calidad del Aire y Pólenes (Copernicus CAMS Open-Meteo)
+    // 2. Calidad del Aire y Pólenes (Copernicus CAMS Open-Meteo) — timeout 4.5s
     const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=european_aqi,pm10,pm2_5,nitrogen_dioxide,ozone,sulphur_dioxide,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen&timezone=Europe%2FMadrid`;
-    const aqiPromise = fetch(aqiUrl).then(r => r.json()).catch(() => null);
+    const aqiPromise = fetchWithTimeout(aqiUrl, {}, 4500).then(r => r.ok ? r.json() : null).catch(() => null);
 
-    // 3. Datos Marinos y Temperatura del Agua (en costa o referencia cantábrica)
+    // 3. Datos Marinos y Temperatura del Agua (en costa o referencia cantábrica) — timeout 5s
     const marineLat = isCoast ? lat : 43.58;
     const marineLon = lon;
     const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${marineLat}&longitude=${marineLon}&current=wave_height,wave_direction,wave_period,wind_wave_height,wind_wave_direction,wind_wave_period,swell_wave_height,swell_wave_direction,swell_wave_period,secondary_swell_wave_height,secondary_swell_wave_direction,secondary_swell_wave_period,sea_surface_temperature&hourly=wave_height,wave_direction,wave_period,wind_wave_height,wind_wave_period,swell_wave_height,swell_wave_direction,swell_wave_period,secondary_swell_wave_height,secondary_swell_wave_direction,secondary_swell_wave_period&timezone=Europe%2FMadrid`;
-    const marinePromise = fetch(marineUrl).then(r => r.json()).catch(() => null);
+    const marinePromise = fetchWithTimeout(marineUrl, {}, 5000).then(r => r.ok ? r.json() : null).catch(() => null);
 
-    // 4. Filtro de Seguridad y Consenso Cantábrico (AROME + ECMWF)
+    // 4. Filtro de Seguridad y Consenso Cantábrico (AROME + ECMWF) — timeout 5.5s
     // Cuando se usa el modo Auto, se consulta en paralelo ECMWF para blindar contra falsos claros costeros
     // y resolver la asimetría de lluvia (PoP alto con 0.0 mm por corte determinista de AROME)
     const isAutoModel = !modelParam || modelParam === 'best_match';
     const consensusPromise = isAutoModel
-      ? fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,direct_normal_irradiance,shortwave_radiation,precipitation,relative_humidity_2m&hourly=temperature_2m,apparent_temperature,weather_code,cloud_cover,direct_normal_irradiance,shortwave_radiation,precipitation,rain,precipitation_probability,relative_humidity_2m&models=ecmwf_ifs&timezone=Europe%2FMadrid&forecast_days=2`)
+      ? fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,direct_normal_irradiance,shortwave_radiation,precipitation,relative_humidity_2m&hourly=temperature_2m,apparent_temperature,weather_code,cloud_cover,direct_normal_irradiance,shortwave_radiation,precipitation,rain,precipitation_probability,relative_humidity_2m&models=ecmwf_ifs&timezone=Europe%2FMadrid&forecast_days=2`, {}, 5500)
         .then(r => r.ok ? r.json() : null)
         .catch(() => null)
       : Promise.resolve(null);
 
-    // 5. Avisos Oficiales AEMET (desde JSON vivo en rama data actualizado por GitHub Actions, con fallback local)
+    // 5. Avisos Oficiales AEMET (desde JSON vivo en rama data actualizado por GitHub Actions, con fallback local) — timeout 4s
     const alertsUrl = `https://raw.githubusercontent.com/zeustata/tiempo/data/data/avisos-asturias.json?_t=${Math.floor(Date.now() / 60000)}`;
 
-    const aemetAlertsPromise = fetch(alertsUrl, { cache: 'no-cache' })
+    const aemetAlertsPromise = fetchWithTimeout(alertsUrl, { cache: 'no-cache' }, 4000)
       .then(r => {
         if (!r.ok) throw new Error('Alerts fetch failed');
         return r.json();
       })
       .catch(() => {
-        return fetch('data/avisos-asturias.json').then(r => r.ok ? r.json() : null).catch(() => null);
+        return fetchWithTimeout('data/avisos-asturias.json', {}, 3000).then(r => r.ok ? r.json() : null).catch(() => null);
       });
 
-    // 6. Parte Oficial de Nieve (desde JSON vivo en rama data actualizado por GitHub Actions, con fallback local)
+    // 6. Parte Oficial de Nieve (desde JSON vivo en rama data actualizado por GitHub Actions, con fallback local) — timeout 4s
     const snowUrl = `https://raw.githubusercontent.com/zeustata/tiempo/data/data/partes-nieve.json?_t=${Math.floor(Date.now() / 300000)}`;
 
-    const snowReportPromise = fetch(snowUrl, { cache: 'no-cache' })
+    const snowReportPromise = fetchWithTimeout(snowUrl, { cache: 'no-cache' }, 4000)
       .then(r => {
         if (!r.ok) throw new Error('Snow report fetch failed');
         return r.json();
       })
       .catch(() => {
-        return fetch('data/partes-nieve.json').then(r => r.ok ? r.json() : null).catch(() => null);
+        return fetchWithTimeout('data/partes-nieve.json', {}, 3000).then(r => r.ok ? r.json() : null).catch(() => null);
       });
 
     // 7. Radar Táctico en Vivo (RainViewer) y Satélite Meteosat de Nubes en Vivo (EUMETSAT)
