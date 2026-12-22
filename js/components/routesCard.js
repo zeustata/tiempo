@@ -6,7 +6,7 @@
  * Catálogo Oficial Ampliado a 80 Sendas Homologadas (Ley 11, Ley 14 y Ley 16).
  */
 
-import { calculateHikingIndex, getRoutesForConcejo, RUTAS_ASTURIAS_CATALOGO, getRouteExplanation, getRouteWeatherBadge } from '../utils/routesData.js?v=3.0.38.21';
+import { calculateHikingIndex, getRoutesForConcejo, RUTAS_ASTURIAS_CATALOGO, getRouteExplanation, getRouteWeatherBadge } from '../utils/routesData.js?v=3.0.38.88';
 
 /**
  * Genera el Perfil Climático Horario de la Ruta (08:00h a 20:00h)

@@ -1,4 +1,4 @@
-import { getWindDirection } from '../utils/weatherIcons.js?v=3.0.38.85';
+import { getWindDirection } from '../utils/weatherIcons.js?v=3.0.38.88';
 import { 
   getMoonAndTideInfo, 
   getDailyTideEvents, 

@@ -2,6 +2,13 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🎯 Unificación Global «Bastinazu ≥ 4,5 mm/h», Filtro Térmico de Nieve, Imports Limpios y Timeouts Completos (`v3.0.38.88`) — 2026-12-22
+- **Filtro térmico de nieve en 10 días (`forecastView.js`):** Corregido el falso *«Nevadona fuerte / Copiosa»* con temperaturas ≥ 5 °C (caso 31 Dic en Castrillón). Ahora `snowPrecipSum` y `maxSnowPrecipPerHour` acumulan únicamente las horas con código de nieve (`71–75`, `85–86`) y aplican filtro térmico de superficie (`snowMinTemp`): **≤ 2,5 °C** nieve graduada (`71/73/75`), **2,5–4,5 °C** agua-nieve (`68/69`) y **> 4,5 °C** lluvia según intensidad (`51/63/65`).
+- **Unificación de Bastinazu:** Igualado el umbral real asturiano (`≥ 4,5 mm/h`) en toda la app: `weatherIcons.js` (portada y horas, antes `2,5`), `umbrellaAdvisor.js` (Semáforu del Paragües, antes `1,5`, diferenciando ahora *Orbayando* `< 1,0`, *Lluvia Activa* `1,0–4,4` y *Bastinazu* `≥ 4,5`) y `forecastView.js` (`4,5 mm/h` / `6,5 mm` en tramo).
+- **Cero importaciones ES duplicadas:** Unificados todos los `?v=` de `forecastView.js`, `concejos.js`, `festivosData.js`, `weatherIcons.js`, `radarService.js`, `radarRainService.js`, `routesData.js`, `seismicDetector.js`, `umbrellaAdvisor.js` y `eventsAgendaData.js`.
+- **Resiliencia y seguridad:** Añadidos `AbortController` timeouts a los últimos 3 `fetch()` sin límite (`radarService.js`, `radarRainService.js`, `routesData.js`) y saneamiento `escHtml()` + `encodeURIComponent()` en `seismicDetector.js`.
+- **Anti-caché silencioso (Leyes 4 y 13):** `v3.0.38.88`, caché `meteoasturlode-v303888-bastinazu-unify` (`CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto).
+
 ## 🌧️ Calibración Umbral «Bastinazu» (`v3.0.38.87`) — 2026-12-21
 - **Motivo (Banco de Ventana Lendo):** `2,5 mm/h` (o `3,5 mm` en tramo) disparaba *Bastinazu* (`code 65`) demasiado pronto para el estándar real asturiano.
 - **Implementación (`js/components/forecastView.js`):** Subido el umbral de *Bastinazu* a **`maxPrecipPerHour >= 4.5 mm/h` o `precipSum >= 6.5 mm` en tramo**, dejando `3,1 mm/h` como *Lluvia moderada (`code 63`)*.

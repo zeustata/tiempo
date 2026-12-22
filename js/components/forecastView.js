@@ -1,4 +1,4 @@
-import { getWeatherInfo, renderWeatherIconHtml, getWindDirection } from '../utils/weatherIcons.js?v=3.0.38.85';
+import { getWeatherInfo, renderWeatherIconHtml, getWindDirection } from '../utils/weatherIcons.js?v=3.0.38.88';
 
 /**
  * Normaliza y formatea una marca de tiempo solar (ISO de Open-Meteo) a la hora civil oficial de Asturias/España,
@@ -54,6 +54,9 @@ function getDaypartWeather(hourly, dayDateStr, startHour, endHour, fallbackCode,
   let popMax = 0;
   let precipSum = 0;
   let maxPrecipPerHour = 0;
+  let snowPrecipSum = 0;
+  let maxSnowPrecipPerHour = 0;
+  let snowMinTemp = null;
   const codes = [];
   const daytimeCodes = [];
   let sumDirectIrr = 0;
@@ -78,6 +81,15 @@ function getDaypartWeather(hourly, dayDateStr, startHour, endHour, fallbackCode,
         const hCode = hourly.weather_code && hourly.weather_code[i] != null ? hourly.weather_code[i] : null;
         if (hCode != null) {
           codes.push(hCode);
+          const isHourSnow = (hCode >= 71 && hCode <= 75) || hCode === 85 || hCode === 86;
+          if (isHourSnow) {
+            snowPrecipSum += p;
+            if (p > maxSnowPrecipPerHour) maxSnowPrecipPerHour = p;
+            const hTemp = (hourly.temperature_2m && hourly.temperature_2m[i] != null) ? hourly.temperature_2m[i] : null;
+            if (hTemp != null && (snowMinTemp === null || hTemp < snowMinTemp)) {
+              snowMinTemp = hTemp;
+            }
+          }
           const hourIsDay = (hourly.is_day && hourly.is_day[i] != null) ? hourly.is_day[i] : (h >= 8 && h < 20 ? 1 : 0);
           if (hourIsDay === 1) {
             daytimeCodes.push(hCode);
@@ -115,10 +127,23 @@ function getDaypartWeather(hourly, dayDateStr, startHour, endHour, fallbackCode,
     } else if (sleetCode != null) {
       dominantCode = sleetCode;
     } else if (snowCode != null) {
-      // Gradación de nieve por mm/h equivalentes del pluviómetro
-      if (maxPrecipPerHour >= 2.5 || precipSum >= 3.5) {
+      // Filtro térmico de realismo en superficie + acumulado exclusivo de horas de nieve:
+      // - <= 2.5 °C (o sin dato térmico): nieve graduada solo por los mm de horas de nieve
+      // - 2.5 °C < T <= 4.5 °C: agua-nieve (68 / 69)
+      // - > 4.5 °C: lluvia según intensidad (evita "Nevadona fuerte" con >= 5 °C)
+      if (snowMinTemp !== null && snowMinTemp > 4.5) {
+        if (maxPrecipPerHour >= 4.5 || precipSum >= 6.5) {
+          dominantCode = 65; // Lluvia fuerte / Bastinazu
+        } else if (maxPrecipPerHour >= 0.5 || precipSum >= 0.8) {
+          dominantCode = 63; // Lluvia moderada
+        } else {
+          dominantCode = 51; // Orbayu / Llovizna ligera
+        }
+      } else if (snowMinTemp !== null && snowMinTemp > 2.5) {
+        dominantCode = (maxSnowPrecipPerHour >= 1.5 || snowPrecipSum >= 2.5) ? 69 : 68; // Aguanieve
+      } else if (maxSnowPrecipPerHour >= 2.5 || snowPrecipSum >= 3.5) {
         dominantCode = 75; // Nevadona fuerte / Copiosa
-      } else if (maxPrecipPerHour >= 0.8 || precipSum >= 1.2) {
+      } else if (maxSnowPrecipPerHour >= 0.8 || snowPrecipSum >= 1.2) {
         dominantCode = 73; // Nevada moderada
       } else {
         dominantCode = 71; // Nevada ligera / Falispos

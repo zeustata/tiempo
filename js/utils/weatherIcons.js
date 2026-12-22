@@ -326,8 +326,8 @@ export function getWeatherInfo(code, isDay = 1, precipitation = null, pop = null
           isSnow: false
         };
       }
-      // 🌧️🌊 Caso E: Lluvia fuerte / Bastinazu (>= 2.5 mm o códigos 65 / 82) -> 5 gotas densas SIN RAYO
-      else if (p >= 2.5 || code === 65 || code === 82) {
+      // 🌧️🌊 Caso E: Lluvia fuerte / Bastinazu (>= 4.5 mm o códigos 65 / 82) -> 5 gotas densas SIN RAYO
+      else if (p >= 4.5 || code === 65 || code === 82) {
         base = {
           label: 'Lluvia fuerte / Bastinazu',
           icon: '🌧️',

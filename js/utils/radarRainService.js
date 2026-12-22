@@ -4,7 +4,7 @@
  * Consulta por lotes para los concejos de Asturias en 1 sola llamada Open-Meteo.
  */
 
-import { CONCEJOS_ASTURIAS } from '../config/concejos.js';
+import { CONCEJOS_ASTURIAS } from '../config/concejos.js?v=3.0.25.18';
 
 let concejosRainCache = null;
 let lastFetchTimestamp = 0;
@@ -24,7 +24,10 @@ export async function fetchConcejosRainBatch(force = false) {
     const lons = CONCEJOS_ASTURIAS.map(c => c.lon.toFixed(4)).join(',');
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&daily=precipitation_sum,precipitation_probability_max,weather_code&hourly=precipitation,precipitation_probability,weather_code&models=ecmwf_ifs&forecast_days=3&timezone=Europe%2FMadrid`;
 
-    const res = await fetch(url);
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
+    const res = await fetch(url, controller ? { signal: controller.signal } : {})
+      .finally(() => { if (timer) clearTimeout(timer); });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const data = await res.json();
 

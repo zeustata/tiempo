@@ -4,8 +4,8 @@
  * con consulta Open-Meteo por coordenada y franja horaria exacta.
  */
 
-import { CONCEJOS_ASTURIAS } from '../config/concejos.js';
-import { FESTIVOS_ASTURIAS_CATALOGO, isFestivoOnDate } from './festivosData.js';
+import { CONCEJOS_ASTURIAS } from '../config/concejos.js?v=3.0.25.18';
+import { FESTIVOS_ASTURIAS_CATALOGO, isFestivoOnDate } from './festivosData.js?v=3.0.38.85';
 
 const WEEKDAY_NAMES_ES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 const MONTH_SHORT_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];

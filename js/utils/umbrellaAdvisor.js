@@ -34,17 +34,22 @@ export function calculateUmbrellaStatus(current, hourly) {
 
   // 1. Si está lloviendo AHORA MISMO
   if (isCurrentlyRaining) {
-    const isHeavy = currentPrecip >= 1.5 || currentCode === 65 || currentCode === 82 || currentCode === 95 || currentCode === 96 || currentCode === 99;
+    const isHeavy = currentPrecip >= 4.5 || currentCode === 65 || currentCode === 82 || currentCode === 95 || currentCode === 96 || currentCode === 99;
+    const isModerate = !isHeavy && (currentPrecip >= 1.0 || currentCode === 63 || currentCode === 81);
     return {
       status: isHeavy ? 'danger' : 'warning',
       badgeClass: isHeavy ? 'umbrella-badge-danger' : 'umbrella-badge-warning',
       dotClass: isHeavy ? 'dot-danger' : 'dot-warning',
-      icon: isHeavy ? '☂️' : '🌂',
-      badgeText: isHeavy ? '🔴 Bastinazu Agora' : '🟡 Orbayando Agora',
-      title: isHeavy ? 'Paraguas obligatorio o quédate a cubierto' : 'Chubasquero o paraguas en mano',
+      icon: isHeavy ? '☂️' : (isModerate ? '☔' : '🌂'),
+      badgeText: isHeavy ? '🔴 Bastinazu Agora' : (isModerate ? '🟡 Lluvia Activa' : '🟡 Orbayando Agora'),
+      title: isHeavy
+        ? 'Paraguas obligatorio o quédate a cubierto'
+        : (isModerate ? 'Paraguas recomendado al salir' : 'Chubasquero o paraguas en mano'),
       desc: isHeavy
-        ? `Lluvia intensa activa en este momento (${currentPrecip.toFixed(1)} mm/h). Evita exponerte si no es necesario.`
-        : `Orbayu / llovizna fina activa (${currentPrecip.toFixed(1)} mm/h). Moja sin avisar.`
+        ? `Bastinazu / lluvia intensa activa en este momento (${currentPrecip.toFixed(1)} mm/h). Evita exponerte si no es necesario.`
+        : (isModerate
+          ? `Lluvia moderada activa ahora mismo (${currentPrecip.toFixed(1)} mm/h). Conviene llevar paraguas.`
+          : `Orbayu / llovizna fina activa (${currentPrecip.toFixed(1)} mm/h). Moja sin avisar.`)
     };
   }
 
@@ -64,7 +69,7 @@ export function calculateUmbrellaStatus(current, hourly) {
       maxPrecipInWindow = p;
     }
 
-    const isHeavyHour = p >= 1.5 || c === 65 || c === 82 || c === 95 || c === 96 || c === 99;
+    const isHeavyHour = p >= 4.5 || c === 65 || c === 82 || c === 95 || c === 96 || c === 99;
     const isRainHour = p >= 0.1 || (pop >= 35 && c >= 50);
 
     if (firstRainIndex === -1 && isRainHour) {
@@ -89,7 +94,7 @@ export function calculateUmbrellaStatus(current, hourly) {
     };
   }
 
-  // Si se espera lluvia copiosa o bastinazu (>= 1.5 mm/h o tormenta) en la ventana
+  // Si se espera lluvia fuerte / bastinazu (>= 4.5 mm/h o tormenta) en la ventana
   if (firstHeavyIndex !== -1) {
     const heavyTimeStr = hourly.time[firstHeavyIndex];
     const heavyHour = heavyTimeStr ? heavyTimeStr.split('T')[1].substring(0, 5) : 'próximas horas';
@@ -123,20 +128,25 @@ export function calculateUmbrellaStatus(current, hourly) {
     };
   }
 
-  // Si solo se espera orbayu o lluvia débil (< 1.5 mm/h)
+  // Si se espera lluvia moderada (1.0 - 4.4 mm/h) o solo orbayu (< 1.0 mm/h)
   const rainTimeStr = hourly.time[firstRainIndex];
   const rainHour = rainTimeStr ? rainTimeStr.split('T')[1].substring(0, 5) : 'próximas horas';
   const rainPrecip = hourly.precipitation ? (parseFloat(hourly.precipitation[firstRainIndex]) || 0) : 0;
   const rainPop = hourly.precipitation_probability ? (parseFloat(hourly.precipitation_probability[firstRainIndex]) || 0) : 0;
+  const isFutureModerate = maxPrecipInWindow >= 1.0 || rainPrecip >= 1.0;
 
   return {
     status: 'warning',
     badgeClass: 'umbrella-badge-warning',
     dotClass: 'dot-warning',
-    icon: '🌂',
-    badgeText: '🟡 Peligro d\'Orbayu',
-    title: `Lleva paraguas o chubasquero desde las ${rainHour} h`,
-    desc: `Orbayu intermitente previsto sobre las ${rainHour} h (~${rainPrecip > 0 ? rainPrecip.toFixed(1) : '0,3'} mm, prob. ${rainPop}%). Seco hasta entonces.`
+    icon: isFutureModerate ? '☔' : '🌂',
+    badgeText: isFutureModerate ? '🟡 Lluvia Prevista' : '🟡 Peligro d\'Orbayu',
+    title: isFutureModerate
+      ? `Paraguas recomendado desde las ${rainHour} h`
+      : `Lleva paraguas o chubasquero desde las ${rainHour} h`,
+    desc: isFutureModerate
+      ? `Lluvia moderada prevista a partir de las ${rainHour} h (picos de ~${Math.max(rainPrecip, maxPrecipInWindow).toFixed(1)} mm/h, prob. ${rainPop}%).`
+      : `Orbayu intermitente previsto sobre las ${rainHour} h (~${rainPrecip > 0 ? rainPrecip.toFixed(1) : '0,3'} mm, prob. ${rainPop}%). Seco hasta entonces.`
   };
 }
 

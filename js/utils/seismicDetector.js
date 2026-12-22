@@ -265,11 +265,14 @@ export async function triggerSeismicRefresh(concejo) {
     const depth = props.depth != null ? Math.round(parseFloat(props.depth)) : 10;
     const lat = parseFloat(props.lat);
     const lon = parseFloat(props.lon);
-    const place = props.flynn_region || 'Noroeste Peninsular / Cantábrico';
-    const auth = props.auth || 'IGN / EMSC';
+    const escHtml = (s) => String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const place = escHtml(props.flynn_region || 'Noroeste Peninsular / Cantábrico');
+    const auth = escHtml(props.auth || 'IGN / EMSC');
     const rawTime = props.time;
     const sourceUrl = props.source_id
-      ? `https://www.emsc-csem.org/Earthquake_information/earthquake.php?id=${props.source_id}`
+      ? `https://www.emsc-csem.org/Earthquake_information/earthquake.php?id=${encodeURIComponent(props.source_id)}`
       : 'https://www.emsc-csem.org/';
 
     const level = mag >= 3.5 ? 'severe' : 'warning';
@@ -281,12 +284,12 @@ export async function triggerSeismicRefresh(concejo) {
       isActive: true,
       level,
       magnitude: mag,
-      magType: props.magtype || 'ml',
+      magType: escHtml(props.magtype || 'ml'),
       depth,
       lat,
       lon,
       place,
-      region: props.flynn_region || 'Asturias / Cantábrico',
+      region: escHtml(props.flynn_region || 'Asturias / Cantábrico'),
       network: auth,
       sourceUrl,
       title,

@@ -2112,7 +2112,10 @@ export async function fetchRoutesBatchWeather(forceRefresh = false) {
       const lons = chunk.map(r => r.lon.toFixed(2)).join(',');
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&daily=precipitation_sum,precipitation_probability_max,weather_code,wind_speed_10m_max,wind_gusts_10m_max,temperature_2m_max,temperature_2m_min,uv_index_max&timezone=auto&forecast_days=2`;
 
-      const resp = await fetch(url);
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
+      const resp = await fetch(url, controller ? { signal: controller.signal } : {})
+        .finally(() => { if (timer) clearTimeout(timer); });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const results = await resp.json();
       const items = Array.isArray(results) ? results : [results];

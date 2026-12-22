@@ -1,5 +1,5 @@
-import { CONCEJOS_ASTURIAS, getConcejoById } from '../config/concejos.js';
-import { getWeatherInfo, renderWeatherIconHtml } from '../utils/weatherIcons.js?v=3.0.38.85';
+import { CONCEJOS_ASTURIAS, getConcejoById } from '../config/concejos.js?v=3.0.25.18';
+import { getWeatherInfo, renderWeatherIconHtml } from '../utils/weatherIcons.js?v=3.0.38.88';
 
 /**
  * Extrae y sintetiza el estado meteorológico real con calibración solar inteligente (Leyes 7 y 12)

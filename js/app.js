@@ -1,19 +1,19 @@
 import { CONCEJOS_ASTURIAS, getConcejoById, findClosestConcejo, resolveSubLocalidad, SUB_LOCALIDADES } from './config/concejos.js?v=3.0.25.18';
-import { fetchWeatherData, WEATHER_MODELS, getModelById, getDefaultModel } from './services/weatherApi.js?v=3.0.38.86';
-import { fetchLiveRadarEcho } from './services/radarService.js?v=3.0.38.85';
+import { fetchWeatherData, WEATHER_MODELS, getModelById, getDefaultModel } from './services/weatherApi.js?v=3.0.38.88';
+import { fetchLiveRadarEcho } from './services/radarService.js?v=3.0.38.88';
 import { getPreferences, savePreferences, toggleFavorite, isFavorite, getCachedWeather, saveCachedWeather } from './utils/storage.js?v=3.0.23.63';
-import { renderCurrentWeather } from './components/currentCard.js?v=3.0.38.57';
+import { renderCurrentWeather } from './components/currentCard.js?v=3.0.38.88';
 import { renderMarineCard, scrollTideChartToNow } from './components/marineCard.js?v=3.0.38.85';
 import { renderSurfCard } from './components/surfCard.js?v=3.0.25.2';
 import { renderRoutesCard } from './components/routesCard.js?v=3.0.38.21';
 import { renderCyclingCard } from './components/cyclingCard.js?v=3.0.38.23';
 import { renderMountainCard, fetchMountainResortsWeather } from './components/mountainCard.js?v=3.0.38.50';
 import { renderTourismCard, hydrateTourismAgendaWeather } from './components/tourismCard.js?v=3.0.38.56';
-import { renderForecast, renderHourlyForecastBlock } from './components/forecastView.js?v=3.0.38.87';
-import { renderWeatherChart } from './components/chartsView.js?v=3.0.38.48';
+import { renderForecast, renderHourlyForecastBlock } from './components/forecastView.js?v=3.0.38.88';
+import { renderWeatherChart } from './components/chartsView.js?v=3.0.38.88';
 import { renderAstronomyView } from './components/astronomyCard.js?v=3.0.38.30';
-import { initAsturiasMap, playRadarAnimation, focusConcejoOnMap, resizeMap, resetMapCenter, locateUserGps, toggleRadarFullscreen, updateRadarForecastStrip } from './components/mapRadar.js?v=3.0.38.80';
-import { getWeatherInfo } from './utils/weatherIcons.js?v=3.0.38.85';
+import { initAsturiasMap, playRadarAnimation, focusConcejoOnMap, resizeMap, resetMapCenter, locateUserGps, toggleRadarFullscreen, updateRadarForecastStrip } from './components/mapRadar.js?v=3.0.38.88';
+import { getWeatherInfo } from './utils/weatherIcons.js?v=3.0.38.88';
 import { getAsturWeatherSvg } from './utils/weatherAsturIcons.js?v=3.0.38.51';
 import { getPixelWeatherSvg } from './utils/weatherPixelIcons.js?v=3.0.38.85';
 import { getNeonWeatherSvg } from './utils/weatherNeonIcons.js?v=3.0.38.51';
@@ -25,19 +25,19 @@ import { getPapaNoelWeatherSvg } from './utils/weatherPapaNoelIcons.js?v=3.0.38.
 import { getReyesWeatherSvg } from './utils/weatherReyesIcons.js?v=3.0.38.51';
 import { getExplanationHtml, WEATHER_EXPLANATIONS } from './utils/weatherExplanations.js?v=3.0.24.40';
 import { getTourismPlanExplanation } from './utils/tourismData.js?v=3.0.38.56';
-import { getRouteExplanation, fetchRoutesBatchWeather } from './utils/routesData.js?v=3.0.38.21';
+import { getRouteExplanation, fetchRoutesBatchWeather } from './utils/routesData.js?v=3.0.38.88';
 import { getCyclingRouteExplanation } from './utils/cyclingData.js?v=3.0.38.22';
 import { checkConcejoFolixa } from './utils/festivosData.js?v=3.0.38.85';
 import { WEATHER_PHENOMENA, PHENOMENA_CATEGORIES } from './utils/weatherPhenomena.js?v=2.0.0';
 import { WEBCAMS_ASTURIAS } from './utils/webcamsData.js?v=2.0.0';
 import { initGyroGlass } from './utils/gyroGlass.js?v=3.0.25.4';
-import { triggerSeismicRefresh, getSeismicStatus } from './utils/seismicDetector.js?v=3.0.38.85';
+import { triggerSeismicRefresh, getSeismicStatus } from './utils/seismicDetector.js?v=3.0.38.88';
 import { evaluateWeatherAlerts } from './utils/weatherAlerts.js?v=3.0.38.38';
-import { openShareModal } from './utils/shareCardGenerator.js?v=3.0.23.59';
-import { toggleWeatherSpeech, stopWeatherSpeech } from './utils/weatherSpeaker.js?v=2.0.0';
+import { openShareModal } from './utils/shareCardGenerator.js?v=3.0.38.88';
+import { toggleWeatherSpeech, stopWeatherSpeech } from './utils/weatherSpeaker.js?v=3.0.38.88';
 import { getClimatologyContext, renderClimatologyModalBody } from './utils/climatologyData.js?v=3.0.25.22';
-import { fetchConcejosRainBatch, syncActiveConcejoRain } from './utils/radarRainService.js?v=3.0.38.27';
-import { renderRadarRankingCard, renderRadarRankingModalHtml } from './components/radarRankingCard.js?v=3.0.38.27';
+import { fetchConcejosRainBatch, syncActiveConcejoRain } from './utils/radarRainService.js?v=3.0.38.88';
+import { renderRadarRankingCard, renderRadarRankingModalHtml } from './components/radarRankingCard.js?v=3.0.38.88';
 
 const APP_MODULES = [
   { id: 'live', icon: '📊', title: 'Estación en Vivo', desc: 'Sensores en tiempo real, previsión horaria y curvas interactivas', key: '1' },
@@ -52,7 +52,7 @@ const APP_MODULES = [
   { id: 'tourism', icon: '🗺️', title: 'Planes & Ocio', desc: 'Asesor meteorológico inteligente: qué hacer según el cielo en tu comarca', key: '0' }
 ];
 
-export const CURRENT_APP_VERSION = '3.0.38.87';
+export const CURRENT_APP_VERSION = '3.0.38.88';
 // Control inteligente de Auto-Prompt del Changelog (Doctrina de No-Fatiga al Usuario - Feedback Lendo):
 // Solo se incrementa ante cambios visuales grandes, módulos nuevos o novedades perceptibles.
 // En ajustes finos, calibraciones matemáticas y parches internos se mantiene para no fatigar al usuario con modales.
