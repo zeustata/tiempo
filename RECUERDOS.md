@@ -2,6 +2,10 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🌧️ Calibración Azul Oscuro Radar RainViewer (`v3.0.38.88`) — 2026-12-22
+- **Motivo (Banco de Ventana Lendo):** Con lluvia muy débil en Asturias, el azul oscuro de RainViewer (`Universal Blue`, esquema `2`) elevaba erróneamente a *Lluvia moderada* (`wmo 63`, `2,0 mm`).
+- **Ajuste (`js/services/radarService.js`):** Reclasificado el azul oscuro a **`light_rain` (`wmo 61`, *Lluvia débil*, `0,6 mm`)**, reservando *Lluvia moderada* (`wmo 63`) para **amarillo puro**.
+
 ## 🎯 Unificación Global «Bastinazu ≥ 4,5 mm/h», Filtro Térmico de Nieve, Imports Limpios y Timeouts Completos (`v3.0.38.88`) — 2026-12-22
 - **Filtro térmico de nieve en 10 días (`forecastView.js`):** Corregido el falso *«Nevadona fuerte / Copiosa»* con temperaturas ≥ 5 °C (caso 31 Dic en Castrillón). Ahora `snowPrecipSum` y `maxSnowPrecipPerHour` acumulan únicamente las horas con código de nieve (`71–75`, `85–86`) y aplican filtro térmico de superficie (`snowMinTemp`): **≤ 2,5 °C** nieve graduada (`71/73/75`), **2,5–4,5 °C** agua-nieve (`68/69`) y **> 4,5 °C** lluvia según intensidad (`51/63/65`).
 - **Unificación de Bastinazu:** Igualado el umbral real asturiano (`≥ 4,5 mm/h`) en toda la app: `weatherIcons.js` (portada y horas, antes `2,5`), `umbrellaAdvisor.js` (Semáforu del Paragües, antes `1,5`, diferenciando ahora *Orbayando* `< 1,0`, *Lluvia Activa* `1,0–4,4` y *Bastinazu* `≥ 4,5`) y `forecastView.js` (`4,5 mm/h` / `6,5 mm` en tramo).

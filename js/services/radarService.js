@@ -70,9 +70,9 @@ export function classifyRadarColor(r, g, b, a) {
   if (g >= 140 && r <= 120 && b <= 120) {
     return { level: 'light_rain', label: 'Lluvia débil', isRain: true, isStorm: false, wmoCode: 61, precipEst: 0.2 };
   }
-  // Azul oscuro intenso Universal Blue (25-37 dBZ, ej. RGB(0,71,104) a RGB(0,130,185)) -> Lluvia moderada real
+  // Azul oscuro Universal Blue (25-37 dBZ, ej. RGB(0,71,104) a RGB(0,130,185)) -> En Asturias suele ser lluvia débil/orbayu persistente (no elevar a moderada)
   if (b >= 80 && r <= 100 && b > g && g < 135) {
-    return { level: 'moderate_rain', label: 'Lluvia moderada', isRain: true, isStorm: false, wmoCode: 63, precipEst: 2.0 };
+    return { level: 'light_rain', label: 'Lluvia débil', isRain: true, isStorm: false, wmoCode: 61, precipEst: 0.6 };
   }
   // Azul claro / Cian Universal Blue (10-25 dBZ, G >= 135) -> Lluvia débil / Orbayu
   if ((b >= 80 && r <= 125 && b > g) || (r <= 120 && g >= 135 && b >= 190)) {
