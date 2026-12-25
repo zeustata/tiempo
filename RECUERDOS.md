@@ -2,6 +2,13 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🔒 Retorno Automático Blindado de Iconos Estacionales (`v3.0.38.90`) — 2026-12-25
+- **Bug crítico detectado (Lendo):** Al pulsar manualmente **Papá Noel**, **Halloween** o **Reyes** en el selector de iconos, `selectTheme()` guardaba ese tema en `this.prefs.iconTheme`, dejando al usuario atascado con iconos estacionales fuera de fecha.
+- **Solución (`js/app.js`):**
+  1. `selectTheme()` solo persiste `this.prefs.iconTheme` si el tema **no** es estacional (`halloween`, `papanoel`, `reyes`).
+  2. `getEffectiveIconTheme()` redirige a `'astur'` si `this.prefs.iconTheme` hubiera quedado guardado como estacional fuera de sus fechas.
+- **Anti-caché silencioso (Leyes 4 y 13):** `v3.0.38.90`, caché `meteoasturlode-v303890-seasonal-return`, `js/app.js?v=3.0.38.90` (`CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto).
+
 ## 🎅 Auto-Activación de Iconos Especiales Papá Noel y Reyes (`v3.0.38.89`) — 2026-12-25
 - **Motivo (detección de Lendo):** En `getEffectiveIconTheme()` (`js/app.js`), **Papá Noel (24–25 Dic)** y **Reyes Magos (5–6 Ene)** comprobaban `localStorage.getItem('meteoastur_explicit_theme') !== 'true'`, bloqueando el salto automático para cualquier usuario que hubiera elegido manualmente un tema en el pasado.
 - **Solución:** Igualados ambos packs a **Halloween (31 Oct – 1 Nov)**: ahora comprueban únicamente `if (!isOptOut)`, saltando solos en sus fechas y volviendo automáticamente al tema guardado por el usuario al día siguiente (26 Dic, 7 Ene, 2 Nov).

@@ -52,7 +52,7 @@ const APP_MODULES = [
   { id: 'tourism', icon: '🗺️', title: 'Planes & Ocio', desc: 'Asesor meteorológico inteligente: qué hacer según el cielo en tu comarca', key: '0' }
 ];
 
-export const CURRENT_APP_VERSION = '3.0.38.89';
+export const CURRENT_APP_VERSION = '3.0.38.90';
 // Control inteligente de Auto-Prompt del Changelog (Doctrina de No-Fatiga al Usuario - Feedback Lendo):
 // Solo se incrementa ante cambios visuales grandes, módulos nuevos o novedades perceptibles.
 // En ajustes finos, calibraciones matemáticas y parches internos se mantiene para no fatigar al usuario con modales.
@@ -1798,8 +1798,10 @@ class MeteoAsturiasApp {
           localStorage.removeItem('meteoastur_reyes_optout_' + now.getFullYear());
         }
       } catch (e) { }
-      this.prefs.iconTheme = themeId;
-      savePreferences(this.prefs);
+      if (!['halloween', 'papanoel', 'reyes'].includes(themeId)) {
+        this.prefs.iconTheme = themeId;
+        savePreferences(this.prefs);
+      }
       updateActiveThemeCards();
       this.renderAllComponents();
       this.closeModal(modal);
@@ -1926,7 +1928,11 @@ class MeteoAsturiasApp {
         return 'reyes';
       }
     }
-    return this.prefs.iconTheme || 'astur';
+    const savedTheme = this.prefs.iconTheme || 'astur';
+    if (['halloween', 'papanoel', 'reyes'].includes(savedTheme)) {
+      return 'astur';
+    }
+    return savedTheme;
   }
 
   showToast(message, duration = 3200) {
