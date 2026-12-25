@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303888-bastinazu-unify';
+const CACHE_NAME = 'meteoasturlode-v303889-seasonal-auto';
 const STATIC_ASSETS = [
   './',
   './index.html',

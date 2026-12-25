@@ -2,6 +2,11 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🎅 Auto-Activación de Iconos Especiales Papá Noel y Reyes (`v3.0.38.89`) — 2026-12-25
+- **Motivo (detección de Lendo):** En `getEffectiveIconTheme()` (`js/app.js`), **Papá Noel (24–25 Dic)** y **Reyes Magos (5–6 Ene)** comprobaban `localStorage.getItem('meteoastur_explicit_theme') !== 'true'`, bloqueando el salto automático para cualquier usuario que hubiera elegido manualmente un tema en el pasado.
+- **Solución:** Igualados ambos packs a **Halloween (31 Oct – 1 Nov)**: ahora comprueban únicamente `if (!isOptOut)`, saltando solos en sus fechas y volviendo automáticamente al tema guardado por el usuario al día siguiente (26 Dic, 7 Ene, 2 Nov).
+- **Anti-caché silencioso (Leyes 4 y 13):** `v3.0.38.89`, caché `meteoasturlode-v303889-seasonal-auto`, `js/app.js?v=3.0.38.89` (`CURRENT_CHANGELOG_PROMPT_VERSION = '3.0.38.63'` intacto).
+
 ## 🌧️ Calibración Azul Oscuro Radar RainViewer (`v3.0.38.88`) — 2026-12-22
 - **Motivo (Banco de Ventana Lendo):** Con lluvia muy débil en Asturias, el azul oscuro de RainViewer (`Universal Blue`, esquema `2`) elevaba erróneamente a *Lluvia moderada* (`wmo 63`, `2,0 mm`).
 - **Ajuste (`js/services/radarService.js`):** Reclasificado el azul oscuro a **`light_rain` (`wmo 61`, *Lluvia débil*, `0,6 mm`)**, reservando *Lluvia moderada* (`wmo 63`) para **amarillo puro**.

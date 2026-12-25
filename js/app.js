@@ -52,7 +52,7 @@ const APP_MODULES = [
   { id: 'tourism', icon: '🗺️', title: 'Planes & Ocio', desc: 'Asesor meteorológico inteligente: qué hacer según el cielo en tu comarca', key: '0' }
 ];
 
-export const CURRENT_APP_VERSION = '3.0.38.88';
+export const CURRENT_APP_VERSION = '3.0.38.89';
 // Control inteligente de Auto-Prompt del Changelog (Doctrina de No-Fatiga al Usuario - Feedback Lendo):
 // Solo se incrementa ante cambios visuales grandes, módulos nuevos o novedades perceptibles.
 // En ajustes finos, calibraciones matemáticas y parches internos se mantiene para no fatigar al usuario con modales.
@@ -1913,7 +1913,7 @@ class MeteoAsturiasApp {
     const isPapaNoel = (now.getMonth() === 11 && (now.getDate() === 24 || now.getDate() === 25));
     if (isPapaNoel) {
       const isOptOut = localStorage.getItem('meteoastur_papanoel_optout_' + now.getFullYear()) === 'true';
-      if (!isOptOut && (!this.prefs.iconTheme || this.prefs.iconTheme === 'papanoel' || localStorage.getItem('meteoastur_explicit_theme') !== 'true')) {
+      if (!isOptOut) {
         return 'papanoel';
       }
     }
@@ -1922,7 +1922,7 @@ class MeteoAsturiasApp {
     const isReyes = (now.getMonth() === 0 && (now.getDate() === 5 || now.getDate() === 6));
     if (isReyes) {
       const isOptOut = localStorage.getItem('meteoastur_reyes_optout_' + now.getFullYear()) === 'true';
-      if (!isOptOut && (!this.prefs.iconTheme || this.prefs.iconTheme === 'reyes' || localStorage.getItem('meteoastur_explicit_theme') !== 'true')) {
+      if (!isOptOut) {
         return 'reyes';
       }
     }
