@@ -421,9 +421,10 @@ export function getWeatherInfo(code, isDay = 1, precipitation = null, pop = null
 
     if (cc !== null && cc >= 75) {
       // Cobertura nubosa alta (75% a 100% de nubes):
-      // Si la nubosidad es extrema o cielo cubierto (cc >= 85% o código WMO 3 con cc >= 80%),
-      // el manto nuboso es impenetrable en la rasa cantábrica: NO hay claros ni falso 'Sol y nubes' (Banco de Ventana Lendo).
-      const isSolidOvercast = cc >= 85 || (code === 3 && cc >= 80);
+      // Mantenemos el bloqueo de "panza de burro" (manto cerrado + poca radiación o humedad saturada >= 88%),
+      // pero si la radiación solar directa perfora claramente el velo nuboso fino (hasPotentResol)
+      // con humedad < 88%, permitimos clasificar fielmente como 'Resol / Sol tamizáu'.
+      const isSolidOvercast = (cc >= 85 || (code === 3 && cc >= 80)) && !(hasPotentResol && (h === null || h < 88));
       if (!isSolidOvercast && hasPotentResol) {
         hasRealSolarLight = true;
         isResol = true;

@@ -2,6 +2,14 @@
 
 Este documento contiene la memoria permanente del proyecto, sus acuerdos de desarrollo, diseño y evolución histórica.
 
+## 🌥️ Afinado Detector de «Resol / Sol tamizáu» + Idea Futura METAR `LEAS` (`v3.0.38.91`) — 2026-12-27
+- **Ajuste en `js/utils/weatherIcons.js`:** Con cobertura nubosa extrema (`cc >= 85%` o `code === 3 && cc >= 80%`), `isSolidOvercast` ya no bloquea a ciegas el icono `resol`: si entra radiación solar directa real (`hasPotentResol`) y la humedad no está saturada (`h < 88%`), permite mostrar **`Resol / Sol tamizáu`**. Se mantiene el blindaje contra la «panza de burro» real (`hasPotentResol == false` o `h >= 88%`).
+- **Anti-caché silencioso (Leyes 4 y 13):** `sw.js` actualizado a `meteoasturlode-v303891-resol-thin-clouds`.
+- **Idea futura en cartera — Árbitro de desempate con METAR real `LEAS` (Aeropuerto de Asturias):**
+  - El `2026-12-27 13:45` Open-Meteo reportaba `100 %` nube baja/media y `14,7 W/m²` en Piedras Blancas mientras el METAR oficial de `LEAS` marcaba **`CAVOK`** (`1035 hPa`, viento SO `6 kt`).
+  - **Legalidad comprobada:** `aviationweather.gov` (NOAA/NWS) es **dominio público** (`100 req/min` con `User-Agent`, Ley 15).
+  - **Limitación técnica:** **no permite CORS directo desde navegador** (`Access-Control-Allow-Origin` ausente). Si se implementa en el futuro, debe hacerse mediante un pequeño JSON actualizado server-side (GitHub Action o Cloudflare Worker gratuito cada ~30 min) y acotado **estrictamente a los concejos cercanos a `LEAS`** (Castrillón, Avilés, Soto del Barco, Muros de Nalón), elevando el falso «Nublado» solo a **`Resol / Sol tamizáu`** cuando no haya lluvia.
+
 ## 🔒 Retorno Automático Blindado de Iconos Estacionales (`v3.0.38.90`) — 2026-12-25
 - **Bug crítico detectado (Lendo):** Al pulsar manualmente **Papá Noel**, **Halloween** o **Reyes** en el selector de iconos, `selectTheme()` guardaba ese tema en `this.prefs.iconTheme`, dejando al usuario atascado con iconos estacionales fuera de fecha.
 - **Solución (`js/app.js`):**

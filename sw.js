@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meteoasturlode-v303890-seasonal-return';
+const CACHE_NAME = 'meteoasturlode-v303891-resol-thin-clouds';
 const STATIC_ASSETS = [
   './',
   './index.html',
