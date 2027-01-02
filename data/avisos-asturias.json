@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-11-14T05:29:33.444Z",
+  "updatedAt": "2027-01-02T17:00:20.201Z",
   "zones": {
     "633301": {
       "name": "Litoral occidental asturiano",
       "alerts": [
         {
-          "id": "2.49.0.0.724.0.ES.261113102808.633301COCO151465688",
+          "id": "2.49.0.0.724.0.ES.270102102212.633301COCO032385332",
           "type": "coastal",
           "level": "yellow",
-          "onset": "2026-11-15T06:00:00+01:00",
-          "expires": "2026-11-15T14:59:59+01:00",
+          "onset": "2027-01-03T14:00:00+01:00",
+          "expires": "2027-01-03T23:59:59+01:00",
           "headline": "Aviso de costeros de nivel amarillo. Costa - Litoral occidental asturiano",
-          "description": "Viento del Oeste o Suroeste de 50 a 61 km/h (fuerza 7).",
+          "description": "Viento del Oeste de 50 a 61 km/h (fuerza 7) y ocasionalmente de 62 a 74 km/h (fuerza 8). Mar combinada del Oeste o Noroeste de 4 metros.",
           "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
         }
       ]
@@ -20,20 +20,31 @@
       "name": "Litoral oriental asturiano",
       "alerts": [
         {
-          "id": "2.49.0.0.724.0.ES.261113102808.633302COCO151465688",
+          "id": "2.49.0.0.724.0.ES.270102102212.633302COCO032385332",
           "type": "coastal",
           "level": "yellow",
-          "onset": "2026-11-15T09:00:00+01:00",
-          "expires": "2026-11-15T14:59:59+01:00",
+          "onset": "2027-01-03T16:00:00+01:00",
+          "expires": "2027-01-03T23:59:59+01:00",
           "headline": "Aviso de costeros de nivel amarillo. Costa - Litoral oriental asturiano",
-          "description": "Viento del Oeste de 50 a 61 km/h (fuerza 7), ocasionalmente de 62 a 74 km/h (fuerza 8).",
+          "description": "Viento del Oeste de 50 a 61 km/h (fuerza 7) y ocasionalmente de 62 a 74 km/h (fuerza 8). Mar combinada del Oeste o Noroeste de 4 metros.",
           "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
         }
       ]
     },
     "633303": {
       "name": "Suroccidental asturiana",
-      "alerts": []
+      "alerts": [
+        {
+          "id": "2.49.0.0.724.0.ES.270102102212.633303PRP2032385332",
+          "type": "rain",
+          "level": "yellow",
+          "onset": "2027-01-03T12:00:00+01:00",
+          "expires": "2027-01-03T23:59:59+01:00",
+          "headline": "Aviso de lluvias de nivel amarillo. Suroccidental asturiana",
+          "description": "Precipitación acumulada en 12 horas: 40 mm. Podrían ir acompañadas de deshielo.",
+          "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        }
+      ]
     },
     "633304": {
       "name": "Central y Valles mineros",
@@ -41,7 +52,38 @@
     },
     "633305": {
       "name": "Cordillera y Picos de Europa",
-      "alerts": []
+      "alerts": [
+        {
+          "id": "2.49.0.0.724.0.ES.270102102212.633305PRP2032385332",
+          "type": "rain",
+          "level": "yellow",
+          "onset": "2027-01-03T12:00:00+01:00",
+          "expires": "2027-01-03T23:59:59+01:00",
+          "headline": "Aviso de lluvias de nivel amarillo. Cordillera y Picos de Europa",
+          "description": "Precipitación acumulada en 12 horas: 40 mm. Podrían ir acompañadas de deshielo.",
+          "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.270102102212.633305NENV031485332",
+          "type": "snow",
+          "level": "yellow",
+          "onset": "2027-01-03T05:00:00+01:00",
+          "expires": "2027-01-03T14:59:59+01:00",
+          "headline": "Aviso de nevadas de nivel amarillo. Cordillera y Picos de Europa",
+          "description": "Acumulación de nieve en 24 horas: 5 cm. Se espera alcanzar los acumulados a partir de 1100 metros. Cota de nieve en 1000-1100 metros, subiendo en el transcurso de la jornada.",
+          "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        },
+        {
+          "id": "2.49.0.0.724.0.ES.270102103409.633305PRP2040586049",
+          "type": "rain",
+          "level": "yellow",
+          "onset": "2027-01-04T00:00:00+01:00",
+          "expires": "2027-01-04T05:59:59+01:00",
+          "headline": "Aviso de lluvias de nivel amarillo. Cordillera y Picos de Europa",
+          "description": "Precipitación acumulada en 12 horas: 40 mm. Podrían ir acompañadas de deshielo. Este aviso es continuación del día anterior.",
+          "instruction": "Esté atento. Manténgase informado de la predicción meteorológica más actualizada. Se pueden producir daños moderados a personas y bienes, especialmente a aquellos vulnerables o en zonas expuestas al fenómeno."
+        }
+      ]
     }
   }
 }

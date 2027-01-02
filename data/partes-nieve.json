@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-09T11:56:45.234Z",
+  "updatedAt": "2027-01-02T17:00:20.504Z",
   "source": "Infonieve / Estaciones Oficiales Cordillera Cantábrica",
   "stations": {
     "pajares": {
@@ -7,7 +7,7 @@
       "nombre": "Valgrande-Pajares",
       "estado": "Cerrada",
       "abierta": false,
-      "fechaActualizacion": "Actualizado el Lunes 9 de Noviembre",
+      "fechaActualizacion": "Actualizado el Sábado 2 de Enero",
       "kmEsquiables": 0,
       "kmTotales": 22.58,
       "pistasAbiertas": 0,
@@ -31,9 +31,9 @@
     "fuentes": {
       "id": "fuentes",
       "nombre": "Fuentes de Invierno",
-      "estado": "Cerrada",
+      "estado": "Cerr. Meteo",
       "abierta": false,
-      "fechaActualizacion": "Actualizado el Lunes 9 de Noviembre",
+      "fechaActualizacion": "Actualizado el Sábado 2 de Enero",
       "kmEsquiables": 0,
       "kmTotales": 8.76,
       "pistasAbiertas": 0,
@@ -57,9 +57,9 @@
     "san_isidro": {
       "id": "san_isidro",
       "nombre": "San Isidro",
-      "estado": "Cerrada",
+      "estado": "Cerr. Meteo",
       "abierta": false,
-      "fechaActualizacion": "Actualizado el Lunes 9 de Noviembre",
+      "fechaActualizacion": "Actualizado el Sábado 2 de Enero",
       "kmEsquiables": 0,
       "kmTotales": 31.1,
       "pistasAbiertas": 0,
@@ -85,7 +85,7 @@
       "nombre": "Leitariegos",
       "estado": "Cerrada",
       "abierta": false,
-      "fechaActualizacion": "Actualizado el Lunes 9 de Noviembre",
+      "fechaActualizacion": "Actualizado el Sábado 2 de Enero",
       "kmEsquiables": 0,
       "kmTotales": 8.02,
       "pistasAbiertas": 0,
